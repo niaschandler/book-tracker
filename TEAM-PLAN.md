@@ -12,7 +12,7 @@ Our goal is to make Book Tracker a convenient platform for readers to organize t
 |---|---|---|---|
 | Jasonjia97 | Google Maps Places API (New) | As a reader, I want to find physical bookstores near my current location or a ZIP code so I can discover places to purchase books. | 5–7 |
 | App Owner | Open Library API | As a reader, I want to search for books and automatically retrieve information to add them to my library. | TBD |
-| Teammate 3 | TBD | TBD | TBD |
+| Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
 | Teammate 4 | TBD | TBD | TBD |
 
 ## 3. APIs
@@ -66,6 +66,14 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 - Page counts
 
 ### Other Members' APIs
+### API 3: Wikipedia REST API — Author Bio (Summer-Momoko)
+
+- **What it does:** Shows a short author bio and Wikipedia link on each book page. Called from the backend.
+- **Docs:** https://en.wikipedia.org/api/rest_v1/ · **Key:** None · **Cost at 1,000 users:** $0
+- **Store vs. fetch:** Save once per author; never re-fetch. **If it disappeared:** Books still work; shows "No author bio available".
+- **DB change:** New table `author_bios` (id serial, author_key text unique, summary text, wiki_url text, status text, fetched_at timestamp)
+- **Test:** Given an author's bio is already saved, when I add another book by them, then Wikipedia is not called again and no duplicate row is saved.
+- **Done when:** A book shows the author bio. Edge case: an author with no Wikipedia page shows "No author bio available" without crashing.
 
 To be completed by the respective team members.
 
