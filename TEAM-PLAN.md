@@ -1,0 +1,185 @@
+# TEAM PLAN — Book Tracker
+
+## 1. Pitch
+
+We are enhancing our Book Tracker application by integrating external APIs that help users discover books, manage their reading lists, and find physical bookstores nearby.
+
+Our goal is to make Book Tracker a convenient platform for readers to organize their books and discover places to purchase new ones.
+
+## 2. Who Builds What
+
+| Member | API | User Story | Estimated Hours |
+|---|---|---|---|
+| Jasonjia97 | Google Maps Places API (New) | As a reader, I want to find physical bookstores near my current location or a ZIP code so I can discover places to purchase books. | 5–7 |
+| App Owner | Open Library API | As a reader, I want to search for books and automatically retrieve information to add them to my library. | TBD |
+| Teammate 3 | TBD | TBD | TBD |
+| Teammate 4 | TBD | TBD | TBD |
+
+## 3. APIs
+
+### API 1: Google Maps Places API — Nearby Bookstore Finder
+
+**Owner:** Jasonjia97
+
+**Purpose:** Help users discover physical bookstores near their current location or a ZIP code.
+
+**User functionality:**
+
+- Users can click **Use My Location** to find bookstores around their current location.
+- The browser requests permission to obtain the user's coordinates.
+- Alternatively, users can manually enter a five-digit ZIP code.
+- Users see a list of nearby bookstores with their names, addresses, and Google Maps links.
+- Users can select a bookstore and save it to their favorites.
+- If a location cannot be determined, users can use the ZIP-code option instead.
+
+**External API integration:**
+
+- Google Places API (New) — Nearby Search for coordinate-based searches.
+- Google Places API (New) — Text Search for ZIP-code searches.
+- All external Google API requests will be handled by the existing Express backend, not directly by the browser.
+- The Google Maps API key will be stored securely as a server-side environment variable.
+
+**Expected API data:**
+
+- Google Place ID
+- Bookstore name
+- Formatted address
+- Google Maps URL
+
+**Limitations:**
+
+The feature identifies nearby physical bookstores but does not confirm whether a particular book is currently in stock.
+
+### API 2: Open Library API
+
+**Owner:** App Owner
+
+**Purpose:** Search for books and retrieve bibliographic information.
+
+**Existing functionality:**
+
+- Book search by title or author
+- Book titles and authors
+- Cover images
+- Publication years
+- Genres/subjects
+- Page counts
+
+### Other Members' APIs
+
+To be completed by the respective team members.
+
+## 4. Database Changes
+
+### Google Maps Feature
+
+Create a new table named `favorite_bookstores`, following the app's existing PostgreSQL and Drizzle ORM conventions.
+
+| Column | Type | Purpose |
+|---|---|---|
+| id | Existing project ID type | Unique favorite record |
+| user_id | Existing user ID type | Links favorite to user |
+| google_place_id | TEXT | Unique identifier supplied by Google Places |
+| created_at | TIMESTAMP | Date favorite was saved |
+
+Add a uniqueness constraint on the combination of `user_id` and `google_place_id` to prevent duplicate favorites.
+
+The API-derived Google Place ID will be saved in the database and associated with the user. Store only the necessary identifiers rather than permanently caching Google's full place listing.
+
+### Other API Database Changes
+
+To be completed by the team.
+
+## 5. Tests
+
+### Google Maps API Tests
+
+**Test 1 — Successful location search**
+
+Given valid latitude and longitude coordinates, when the user clicks **Use My Location**, then the backend requests nearby bookstores from Google Places and returns correctly formatted bookstore results.
+
+**Test 2 — ZIP-code search**
+
+Given a valid five-digit ZIP code, when the user clicks **Search**, then the backend requests bookstores near the specified ZIP code and returns matching bookstore results.
+
+**Test 3 — Location denied or unavailable**
+
+Given that the browser cannot access the user's location, when the user attempts location search, then the application displays a helpful error and allows ZIP-code search instead.
+
+**Test 4 — Save a favorite**
+
+Given that a user selects a bookstore, when the user saves it to favorites, then its Google Place ID is stored in the database and remains available after reloading the page.
+
+**Test 5 — Empty results or API failure**
+
+Given that Google Places returns no bookstores or an error, when the request finishes, then the app displays an appropriate message without crashing.
+
+Automated backend tests will mock external API responses to avoid consuming API quota during CI.
+
+### Other Members' Tests
+
+To be completed by the team.
+
+## 6. Done When
+
+### Google Maps Bookstore Finder
+
+**Main path:**
+
+1. A user opens the Find Nearby Bookstores feature.
+2. The user selects **Use My Location** or enters a ZIP code.
+3. The backend calls Google Places API.
+4. The app displays nearby physical bookstores with names, addresses, and Google Maps links.
+5. The user can save a favorite bookstore.
+6. Saved favorites remain accessible after refreshing the application.
+
+**Edge cases:**
+
+- If location permission is denied, the user can enter a ZIP code.
+- If no nearby bookstores exist, the app displays a no-results message.
+- If the API fails, the app displays an error without disrupting existing Book Tracker functionality.
+- Invalid ZIP codes or coordinates are rejected.
+
+**Definition of done:**
+
+- API requests occur server-side.
+- API-derived Place IDs persist in the database.
+- Automated tests pass in CI.
+- The feature works in the deployed application.
+- The feature PR is reviewed and approved by a teammate.
+- A screenshot demonstrating the working feature is included in the PR.
+
+### Other Features
+
+To be completed by the team.
+
+---
+
+## API Card — Google Maps Places API
+
+| Field | Details |
+|---|---|
+| API name | Google Maps Places API (New) |
+| Documentation | https://developers.google.com/maps/documentation/places/web-service/overview |
+| What it provides | Nearby bookstore names, addresses, Place IDs, and Google Maps links |
+| API authentication | Google Maps API key |
+| Pricing | Usage-based; monthly free usage caps depend on the billing SKU and requested fields |
+| Cost at 1,000 users | To be calculated based on expected searches per user and current Google Maps pricing |
+| Data persistence | Save selected Google Place IDs in the user's favorites |
+| Refresh strategy | Request current place details when needed, rather than storing full location data indefinitely |
+| Failure handling | Display an error or empty state without affecting users' saved books |
+| Main risk | Google Cloud billing setup, location permission handling, and API usage limits |
+| Privacy | Ask permission before accessing browser location; avoid storing precise user coordinates unnecessarily |
+
+---
+
+## Plan vs. Reality
+
+*Complete this section after implementing the features. Keep the original estimates above so the team can compare the initial plan with what was delivered.*
+
+| Member | Feature | Shipped / Changed / Cut | Estimated Hours | Actual Hours | Reviews Given | What Changed and Why |
+|---|---|---|---|---|---|---|
+| Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
+| App Owner | Open Library | TBD | TBD | TBD | TBD | TBD |
+| Teammate 3 | TBD | TBD | TBD | TBD | TBD | TBD |
+| Teammate 4 | TBD | TBD | TBD | TBD | TBD | TBD |
