@@ -65,3 +65,9 @@ publishing workflow, and existing-account linking instructions.
 - Required book fields show a friendly validation message when missing.
 - Stars belong to the user who added them.
 - Exported records can be opened in spreadsheet software.
+
+  
+## Team
+
+- @Jasonjia97
+
