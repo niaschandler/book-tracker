@@ -1,0 +1,2 @@
+- [Dependency compatibility](dependency-compatibility.md) — resolve firewall blocks without bypassing protections or breaking transitive module interfaces.
+- [Development preview authentication](preview-authentication.md) — cookie-less same-origin requests can fail at the preview gateway before reaching Express.

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { setAuthTokenGetter, setBaseUrl, type AuthReader, type AuthUserEnvelope, type BrowserLoginSession } from '@workspace/api-client-react';
-import { TOKEN_KEY, VERIFIER_KEY, challengeFor, createVerifier, friendlyLoginError, frontendRoot, loginUrl, parseApiOrigin, readCallback } from './auth-helpers';
+import { TOKEN_KEY, VERIFIER_KEY, authCredentials, challengeFor, createVerifier, friendlyLoginError, frontendRoot, loginUrl, parseApiOrigin, readCallback } from './auth-helpers';
 
 let configError = '';
 let apiOrigin = '';
@@ -16,7 +16,10 @@ async function authFetch<T>(path: string, init: RequestInit = {}, token = readTo
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (init.body) headers.set('Content-Type', 'application/json');
-  const res = await fetch(`${apiOrigin}${path}`, { ...init, headers, credentials: 'omit' });
+  const res = await fetch(`${apiOrigin}${path}`, {
+    ...init, headers,
+    credentials: authCredentials(import.meta.env.DEV, apiOrigin, window.location.origin),
+  });
   if (!res.ok) throw new HttpError(res.status);
   return res.status === 204 ? null : (await res.json()) as T;
 }

@@ -9,10 +9,10 @@ import type { BookStatus } from './bookStatus';
 import type { ListBooksSort } from './listBooksSort';
 
 export type ListBooksParams = {
-search?: string;
-status?: BookStatus;
-genre?: string;
-starredOnly?: boolean;
-isOwned?: boolean;
-sort?: ListBooksSort;
+  search?: string;
+  status?: BookStatus;
+  genre?: string;
+  starredOnly?: boolean;
+  isOwned?: boolean;
+  sort?: ListBooksSort;
 };
