@@ -11,9 +11,10 @@ Our goal is to make Book Tracker a convenient platform for readers to organize t
 | Member | API | User Story | Estimated Hours |
 |---|---|---|---|
 | Jasonjia97 | Google Maps Places API (New) | As a reader, I want to find physical bookstores near my current location or a ZIP code so I can discover places to purchase books. | 5–7 |
-| App Owner | Open Library API | As a reader, I want to search for books and automatically retrieve information to add them to my library. | TBD |
+| niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve information to add them to my library, but the Open Library API I started with doesn't have everything and I really want cover art for ALL my books. | 2 |
 | Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
-| Teammate 4 | TBD | TBD | TBD |
+| rogprado | TBD | TBD | TBD |
+| daisuke | tbd | tbd | tbd |
 
 ## 3. APIs
 
@@ -50,9 +51,9 @@ Our goal is to make Book Tracker a convenient platform for readers to organize t
 
 The feature identifies nearby physical bookstores but does not confirm whether a particular book is currently in stock.
 
-### API 2: Open Library API
+### API 2: Google Books API
 
-**Owner:** App Owner
+**Owner:** niaschandler
 
 **Purpose:** Search for books and retrieve bibliographic information.
 
@@ -65,7 +66,13 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 - Genres/subjects
 - Page counts
 
-### Other Members' APIs
+What it gives us: a secondary source for book data
+Key needed?	No
+Free limit:	No
+Cost at 1,000 users:	$0
+What we store vs. fetch fresh:	Store cover URL and page count when the book is added; never re-fetch
+If it disappeared tomorrow:	Books still save; covers show a placeholder
+
 ### API 3: Wikipedia REST API — Author Bio (Summer-Momoko)
 
 - **What it does:** Shows a short author bio and Wikipedia link on each book page. Called from the backend.
@@ -124,9 +131,9 @@ Given that Google Places returns no bookstores or an error, when the request fin
 
 Automated backend tests will mock external API responses to avoid consuming API quota during CI.
 
-### Other Members' Tests
+### Google Books Tests
 
-To be completed by the team.
+Given a book not found in Open Library, when user searches for that book, then Google Books supplies the information and cover art.
 
 ## 6. Done When
 
@@ -157,9 +164,9 @@ To be completed by the team.
 - The feature PR is reviewed and approved by a teammate.
 - A screenshot demonstrating the working feature is included in the PR.
 
-### Other Features
+### Google Books
 
-To be completed by the team.
+Done when search function is operational and provides data and image that user desires.
 
 ---
 
