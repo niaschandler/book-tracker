@@ -66,6 +66,10 @@ publishing workflow, and existing-account linking instructions.
 - Stars belong to the user who added them.
 - Exported records can be opened in spreadsheet software.
 
+  
+
 ## Team
 
+- @Jasonjia97
 - @Summer-Momoko
+
