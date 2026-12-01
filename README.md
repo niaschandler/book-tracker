@@ -67,7 +67,9 @@ publishing workflow, and existing-account linking instructions.
 - Exported records can be opened in spreadsheet software.
 
   
+
 ## Team
 
 - @Jasonjia97
+- @Summer-Momoko
 
