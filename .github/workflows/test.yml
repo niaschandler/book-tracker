@@ -1,0 +1,38 @@
+name: Tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: reading_room
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: reading_room_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reading_room -d reading_room_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://reading_room:local_ci_only@localhost:5432/reading_room_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply schema to the disposable test database
+        run: pnpm --filter @workspace/db run push
+      - run: pnpm test
