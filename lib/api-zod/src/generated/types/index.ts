@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authorBio';
+export * from './authorBioStatus';
 export * from './authReader';
 export * from './authUserEnvelope';
 export * from './book';

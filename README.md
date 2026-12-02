@@ -72,4 +72,6 @@ publishing workflow, and existing-account linking instructions.
 
 - @Jasonjia97
 - @Summer-Momoko
+- @rogprado
+- @dshimada98
 

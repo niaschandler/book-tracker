@@ -502,6 +502,28 @@ export const DeleteBookResponse = zod.void()
 
 
 /**
+ * @summary Cached Wikipedia biographies for the authors of a private library book
+ */
+export const getBookAuthorBiosPathIdMin = 1;
+
+
+
+export const GetBookAuthorBiosParams = zod.object({
+  "id": zod.coerce.number().int().min(getBookAuthorBiosPathIdMin)
+})
+
+export const GetBookAuthorBiosResponseItem = zod.object({
+  "author": zod.string(),
+  "authorKey": zod.string(),
+  "summary": zod.string().nullable(),
+  "wikiUrl": zod.string().nullable(),
+  "status": zod.enum(['found', 'not_found']),
+  "fetchedAt": zod.coerce.date()
+})
+export const GetBookAuthorBiosResponse = zod.array(GetBookAuthorBiosResponseItem)
+
+
+/**
  * @summary Star or unstar a book
  */
 export const setBookStarPathIdMin = 1;

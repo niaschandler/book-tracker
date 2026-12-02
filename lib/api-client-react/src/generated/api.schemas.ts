@@ -48,6 +48,23 @@ export interface BookstoreFavoriteInput {
 export interface BookstoreFavoriteStatus {
   placeId: string;
   saved: boolean;
+export type AuthorBioStatus = typeof AuthorBioStatus[keyof typeof AuthorBioStatus];
+
+
+export const AuthorBioStatus = {
+  found: 'found',
+  not_found: 'not_found',
+} as const;
+
+export interface AuthorBio {
+  author: string;
+  authorKey: string;
+  /** @nullable */
+  summary: string | null;
+  /** @nullable */
+  wikiUrl: string | null;
+  status: AuthorBioStatus;
+  fetchedAt: string;
 }
 
 export interface AuthReader {

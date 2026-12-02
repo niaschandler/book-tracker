@@ -26,6 +26,7 @@ import type {
 
 import type {
   AuthUserEnvelope,
+  AuthorBio,
   Book,
   BookInput,
   BookUpdate,
@@ -1512,6 +1513,107 @@ export const useDeleteBook = <TError = ErrorType<void>,
       > => {
       return useMutation(getDeleteBookMutationOptions(options), queryClient);
     }
+
+export const getGetBookAuthorBiosUrl = (id: number,) => {
+
+
+
+
+  return `/api/books/${id}/author-bios`
+}
+
+/**
+ * @summary Cached Wikipedia biographies for the authors of a private library book
+ */
+export const getBookAuthorBios = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AuthorBio[]> => {
+
+  return customFetch<AuthorBio[]>(getGetBookAuthorBiosUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBookAuthorBiosQueryKey = (id: number,) => {
+    return [
+    `/api/books/${id}/author-bios`
+    ] as const;
+    }
+
+
+export const getGetBookAuthorBiosQueryOptions = <TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookAuthorBiosQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookAuthorBios>>> = ({ signal }) => getBookAuthorBios(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookAuthorBiosQueryResult = NonNullable<Awaited<ReturnType<typeof getBookAuthorBios>>>
+export type GetBookAuthorBiosQueryError = ErrorType<void>
+
+
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookAuthorBios>>,
+          TError,
+          Awaited<ReturnType<typeof getBookAuthorBios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookAuthorBios>>,
+          TError,
+          Awaited<ReturnType<typeof getBookAuthorBios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookAuthorBiosQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSetBookStarUrl = (id: number,) => {
 

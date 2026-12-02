@@ -22,6 +22,7 @@ import { DeleteBookDialog } from '@/components/DeleteBookDialog';
 import { StarBookButton } from '@/components/StarBookButton';
 import { ExportLibraryButton } from '@/components/ExportLibraryButton';
 import { ImportLibraryButton } from '@/components/ImportLibraryButton';
+import { AuthorBios } from '@/components/AuthorBios';
 import { refreshLibrary } from '@/lib/library-cache';
 import { requiredBookErrors } from '@/lib/book-form-validation';
 import { namedGenreCount } from '@/lib/dashboard-chart';
@@ -328,6 +329,7 @@ function BookDetail({id}:{id:number}) {
         {book.description&&<p className="mt-4 max-w-[760px] whitespace-pre-wrap text-sm leading-6 text-[#5e4232]">{book.description}</p>}
         <div className="mt-7 grid max-w-[760px] gap-5 sm:grid-cols-2"><div><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">Reading dates</p><p className="mt-2 text-sm text-[#5e4232]">{book.startedOn?`Started ${prettyDate(book.startedOn)}`:'No start date recorded'}{book.finishedOn?` · finished ${prettyDate(book.finishedOn)}`:''}</p></div>{book.moodTags?.length>0&&<div><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">The feeling</p><div className="mt-2 flex flex-wrap gap-2">{book.moodTags.map(tag=><span key={tag} className="rounded-full bg-[#e7e1d3] px-3 py-1 text-[11px] text-[#5e4232]">{tag}</span>)}</div></div>}</div>
         <div className="mt-8 max-w-[760px] rounded-2xl bg-[#ebe4d6] p-5 md:p-7"><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">Notes to self</p><p className="mt-3 whitespace-pre-wrap font-serif text-xl leading-relaxed text-[#3b5a47]">{book.notes||'Nothing written down yet. A sentence, a thought, a favorite passage — leave a note for the reader you will be later.'}</p></div>
+        <AuthorBios book={book}/>
         <div className="mt-6"><button onClick={()=>setConfirmDelete(true)} className="inline-flex items-center gap-2 text-xs text-[#a35e4d]"><Trash2 size={14}/> Remove from my library</button>{update.isError&&<p className="mt-2 text-xs text-[#a7453c]">That change could not be saved.</p>}</div>
       </div></div>
     <BookDialog open={editing} initial={book} onClose={()=>setEditing(false)}/>

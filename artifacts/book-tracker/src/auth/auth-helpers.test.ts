@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { base64Url, createVerifier, frontendRoot, loginUrl, parseApiOrigin, readCallback, friendlyLoginError } from "./auth-helpers";
+import { authCredentials, base64Url, createVerifier, frontendRoot, loginUrl, parseApiOrigin, readCallback, friendlyLoginError } from "./auth-helpers";
+
+test("gateway cookies are permitted only for same-origin development auth calls", () => {
+  const preview = "https://preview.example.com";
+  assert.equal(authCredentials(true, "", preview), "same-origin");
+  assert.equal(authCredentials(true, preview, preview), "same-origin");
+  assert.equal(authCredentials(true, "https://other.example.com", preview), "omit");
+  assert.equal(authCredentials(false, "", preview), "omit");
+  assert.equal(authCredentials(false, preview, preview), "omit");
+  assert.equal(authCredentials(false, "https://other.example.com", preview), "omit");
+});
 
 test("verifier is 43 base64url chars", () => {
   const v = createVerifier(a => a.fill(255));
