@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "test": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/author-bios.integration.test.ts ../artifacts/api-server/src/lib/google-places.test.ts ../artifacts/api-server/src/lib/bookstore-favorites.integration.test.ts ../artifacts/api-server/src/lib/audiobooks.integration.test.ts ../artifacts/api-server/src/lib/weather-pick.test.ts",
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",

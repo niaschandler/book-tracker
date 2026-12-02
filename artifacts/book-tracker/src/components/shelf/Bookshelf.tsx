@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Book } from '@workspace/api-client-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { spineMetrics, type ShelfGroup } from '@/lib/bookshelf';
+import { AuthorBios } from '@/components/AuthorBios';
 
 const spineTones = [
   { bg: '#2d5a3d', ink: '#f2e3b8' }, { bg: '#b8704c', ink: '#fff4dc' }, { bg: '#d0a953', ink: '#2c3d2f' },
@@ -68,7 +69,7 @@ export function BookshelfWall({ groups }: { groups: ShelfGroup<Book>[] }) {
           event.preventDefault();
           opener.current.focus();
         }
-      }} className="w-[calc(100%_-_2rem)] max-w-xl border-[#d0bb92] bg-[#f8f0de] p-6 sm:rounded-2xl motion-reduce:animate-none">
+      }} className="max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto border-[#d0bb92] bg-[#f8f0de] p-6 sm:rounded-2xl motion-reduce:animate-none">
         {active && <div className="flex flex-col gap-5 sm:flex-row">
           <ShelfCover book={active} className="h-[190px] w-[128px] shrink-0 self-center rounded shadow-md sm:self-start" />
           <div className="min-w-0 flex-1">
@@ -81,6 +82,7 @@ export function BookshelfWall({ groups }: { groups: ShelfGroup<Book>[] }) {
               <div><dt className="font-mono text-[8px] uppercase tracking-[.15em] text-[#8b9588]">Rating</dt><dd className="mt-1 text-[#3c5747]">{active.rating ? `${active.rating} / 5` : 'Not rated'}</dd></div>
             </dl>
             <p className="mt-4 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-[#5e4232]">{active.notes || 'No notes saved for this book yet.'}</p>
+            <AuthorBios book={active}/>
             <div className="mt-5 flex items-center gap-3">
               <Link href={`/books/${active.id}`} data-testid="link-open-book-record" className="inline-flex items-center gap-2 rounded-full bg-[#2d5a3d] px-4 py-2.5 text-xs font-semibold text-[#f8f0de] no-underline hover:bg-[#234a31]">Open book record <ArrowRight size={14} /></Link>
             </div>

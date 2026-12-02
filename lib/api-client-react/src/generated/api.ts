@@ -26,9 +26,15 @@ import type {
 
 import type {
   AuthUserEnvelope,
+  AuthorBio,
   Book,
+  BookDetail,
   BookInput,
   BookUpdate,
+  Bookstore,
+  BookstoreFavoriteInput,
+  BookstoreFavoriteStatus,
+  BookstoreSearchInput,
   BrowserLoginProof,
   BrowserLoginSession,
   CatalogBook,
@@ -57,6 +63,26 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -129,6 +155,7 @@ export type GetCurrentAuthUserQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type GetCurrentAuthUserQueryError = ErrorType<unknown>
 
 
+/** @summary Current authenticated reader */
 export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurrentAuthUser>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAuthUser>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -139,6 +166,7 @@ export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurre
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Current authenticated reader */
 export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurrentAuthUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAuthUser>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -149,14 +177,12 @@ export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurre
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Current authenticated reader */
 export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurrentAuthUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAuthUser>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Current authenticated reader
- */
-
+/** @summary Current authenticated reader */
 export function useGetCurrentAuthUser<TData = Awaited<ReturnType<typeof getCurrentAuthUser>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAuthUser>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -188,25 +214,11 @@ export const getExchangeBrowserLoginUrl = () => {
  */
 export const exchangeBrowserLogin = async (browserLoginProof: BrowserLoginProof, options?: Parameters<typeof customFetch>[1]): Promise<BrowserLoginSession> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<BrowserLoginSession>(getExchangeBrowserLoginUrl(),
+  return customFetch<BrowserLoginSession>(getExchangeBrowserLoginUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(browserLoginProof)
   }
 );}
@@ -249,9 +261,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ExchangeBrowserLoginMutationError = ErrorType<unknown>
     export type ExchangeBrowserLoginMutationVariables = {data: BodyType<BrowserLoginProof>}
 
-    /**
- * @summary Exchange a one-time login code bound to the browser's PKCE proof
- */
+    /** @summary Exchange a one-time login code bound to the browser's PKCE proof */
 export const useExchangeBrowserLogin = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof exchangeBrowserLogin>>, TError,ExchangeBrowserLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -323,9 +333,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type LogoutBrowserSessionMutationError = ErrorType<unknown>
 
 
-    /**
- * @summary Revoke the current application session
- */
+    /** @summary Revoke the current application session */
 export const useLogoutBrowserSession = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logoutBrowserSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -392,6 +400,7 @@ export type BeginGithubLoginQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type BeginGithubLoginQueryError = ErrorType<void>
 
 
+/** @summary Begin GitHub OAuth login with state and PKCE */
 export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithubLogin>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof beginGithubLogin>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -402,6 +411,7 @@ export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithu
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Begin GitHub OAuth login with state and PKCE */
 export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof beginGithubLogin>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -412,14 +422,12 @@ export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithu
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Begin GitHub OAuth login with state and PKCE */
 export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof beginGithubLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Begin GitHub OAuth login with state and PKCE
- */
-
+/** @summary Begin GitHub OAuth login with state and PKCE */
 export function useBeginGithubLogin<TData = Awaited<ReturnType<typeof beginGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof beginGithubLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -493,6 +501,7 @@ export type FinishGithubLoginQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type FinishGithubLoginQueryError = ErrorType<void>
 
 
+/** @summary Verify the GitHub login and return a one-time handoff code */
 export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGithubLogin>>, TError = ErrorType<void>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof finishGithubLogin>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -503,6 +512,7 @@ export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGit
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Verify the GitHub login and return a one-time handoff code */
 export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof finishGithubLogin>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -513,14 +523,12 @@ export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGit
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Verify the GitHub login and return a one-time handoff code */
 export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof finishGithubLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Verify the GitHub login and return a one-time handoff code
- */
-
+/** @summary Verify the GitHub login and return a one-time handoff code */
 export function useFinishGithubLogin<TData = Awaited<ReturnType<typeof finishGithubLogin>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof finishGithubLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -595,6 +603,10 @@ export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healt
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -605,6 +617,10 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -615,14 +631,18 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -703,6 +723,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
     /**
+ * Creates the current Clerk user's row if needed; never accepts another user's identity.
  * @summary Ensure the signed-in user has a local account row
  */
 export const useEnsureCurrentUser = <TError = ErrorType<unknown>,
@@ -778,6 +799,7 @@ export type ListBooksQueryResult = NonNullable<Awaited<ReturnType<typeof listBoo
 export type ListBooksQueryError = ErrorType<unknown>
 
 
+/** @summary List the signed-in user's books */
 export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TError = ErrorType<unknown>>(
  params: undefined |  ListBooksParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBooks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -788,6 +810,7 @@ export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in user's books */
 export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TError = ErrorType<unknown>>(
  params?: ListBooksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBooks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -798,14 +821,12 @@ export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TErr
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in user's books */
 export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TError = ErrorType<unknown>>(
  params?: ListBooksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBooks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary List the signed-in user's books
- */
-
+/** @summary List the signed-in user's books */
 export function useListBooks<TData = Awaited<ReturnType<typeof listBooks>>, TError = ErrorType<unknown>>(
  params?: ListBooksParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBooks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -837,25 +858,11 @@ export const getCreateBookUrl = () => {
  */
 export const createBook = async (bookInput: BookInput, options?: Parameters<typeof customFetch>[1]): Promise<Book> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Book>(getCreateBookUrl(),
+  return customFetch<Book>(getCreateBookUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(bookInput)
   }
 );}
@@ -898,9 +905,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateBookMutationError = ErrorType<unknown>
     export type CreateBookMutationVariables = {data: BodyType<BookInput>}
 
-    /**
- * @summary Add a book to the signed-in user's library
- */
+    /** @summary Add a book to the signed-in user's library */
 export const useCreateBook = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBook>>, TError,CreateBookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -925,25 +930,11 @@ export const getPreviewLibraryImportUrl = () => {
  */
 export const previewLibraryImport = async (libraryImportInput: LibraryImportInput, options?: Parameters<typeof customFetch>[1]): Promise<LibraryImportPreview> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<LibraryImportPreview>(getPreviewLibraryImportUrl(),
+  return customFetch<LibraryImportPreview>(getPreviewLibraryImportUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(libraryImportInput)
   }
 );}
@@ -986,9 +977,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type PreviewLibraryImportMutationError = ErrorType<unknown>
     export type PreviewLibraryImportMutationVariables = {data: BodyType<LibraryImportInput>}
 
-    /**
- * @summary Validate mapped spreadsheet rows without writing anything
- */
+    /** @summary Validate mapped spreadsheet rows without writing anything */
 export const usePreviewLibraryImport = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewLibraryImport>>, TError,PreviewLibraryImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1013,25 +1002,11 @@ export const getConfirmLibraryImportUrl = () => {
  */
 export const confirmLibraryImport = async (libraryImportConfirmation: LibraryImportConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<LibraryImportResult> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<LibraryImportResult>(getConfirmLibraryImportUrl(),
+  return customFetch<LibraryImportResult>(getConfirmLibraryImportUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(libraryImportConfirmation)
   }
 );}
@@ -1074,9 +1049,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ConfirmLibraryImportMutationError = ErrorType<void>
     export type ConfirmLibraryImportMutationVariables = {data: BodyType<LibraryImportConfirmation>}
 
-    /**
- * @summary Atomically add valid new rows after reviewing a preview
- */
+    /** @summary Atomically add valid new rows after reviewing a preview */
 export const useConfirmLibraryImport = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmLibraryImport>>, TError,ConfirmLibraryImportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1143,6 +1116,7 @@ export type ExportBooksQueryResult = NonNullable<Awaited<ReturnType<typeof expor
 export type ExportBooksQueryError = ErrorType<unknown>
 
 
+/** @summary Export the signed-in user's books */
 export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBooks>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1153,6 +1127,7 @@ export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Export the signed-in user's books */
 export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBooks>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1163,14 +1138,12 @@ export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Export the signed-in user's books */
 export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBooks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Export the signed-in user's books
- */
-
+/** @summary Export the signed-in user's books */
 export function useExportBooks<TData = Awaited<ReturnType<typeof exportBooks>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportBooks>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1251,6 +1224,7 @@ export type PickNextBookQueryResult = NonNullable<Awaited<ReturnType<typeof pick
 export type PickNextBookQueryError = ErrorType<unknown>
 
 
+/** @summary Pick a random book from the want-to-read shelf */
 export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>, TError = ErrorType<unknown>>(
  params: undefined |  PickNextBookParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof pickNextBook>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1261,6 +1235,7 @@ export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Pick a random book from the want-to-read shelf */
 export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>, TError = ErrorType<unknown>>(
  params?: PickNextBookParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pickNextBook>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1271,14 +1246,12 @@ export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Pick a random book from the want-to-read shelf */
 export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>, TError = ErrorType<unknown>>(
  params?: PickNextBookParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pickNextBook>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Pick a random book from the want-to-read shelf
- */
-
+/** @summary Pick a random book from the want-to-read shelf */
 export function usePickNextBook<TData = Awaited<ReturnType<typeof pickNextBook>>, TError = ErrorType<unknown>>(
  params?: PickNextBookParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pickNextBook>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1308,9 +1281,9 @@ export const getGetBookUrl = (id: number,) => {
 /**
  * @summary Get one book from the signed-in user's library
  */
-export const getBook = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Book> => {
+export const getBook = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<BookDetail> => {
 
-  return customFetch<Book>(getGetBookUrl(id),
+  return customFetch<BookDetail>(getGetBookUrl(id),
   {
     ...options,
     method: 'GET'
@@ -1352,6 +1325,7 @@ export type GetBookQueryResult = NonNullable<Awaited<ReturnType<typeof getBook>>
 export type GetBookQueryError = ErrorType<void>
 
 
+/** @summary Get one book from the signed-in user's library */
 export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError = ErrorType<void>>(
  id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBook>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1362,6 +1336,7 @@ export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError =
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get one book from the signed-in user's library */
 export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError = ErrorType<void>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBook>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1372,14 +1347,12 @@ export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError =
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get one book from the signed-in user's library */
 export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError = ErrorType<void>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBook>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get one book from the signed-in user's library
- */
-
+/** @summary Get one book from the signed-in user's library */
 export function useGetBook<TData = Awaited<ReturnType<typeof getBook>>, TError = ErrorType<void>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBook>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1412,25 +1385,11 @@ export const getUpdateBookUrl = (id: number,) => {
 export const updateBook = async (id: number,
     bookUpdate: BookUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Book> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Book>(getUpdateBookUrl(id),
+  return customFetch<Book>(getUpdateBookUrl(id),
   {
     ...options,
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(bookUpdate)
   }
 );}
@@ -1473,9 +1432,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateBookMutationError = ErrorType<void>
     export type UpdateBookMutationVariables = {id: number;data: BodyType<BookUpdate>}
 
-    /**
- * @summary Update one book
- */
+    /** @summary Update one book */
 export const useUpdateBook = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBook>>, TError,UpdateBookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1547,9 +1504,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type DeleteBookMutationError = ErrorType<void>
     export type DeleteBookMutationVariables = {id: number}
 
-    /**
- * @summary Delete one book
- */
+    /** @summary Delete one book */
 export const useDeleteBook = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteBook>>, TError,DeleteBookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1560,6 +1515,107 @@ export const useDeleteBook = <TError = ErrorType<void>,
       > => {
       return useMutation(getDeleteBookMutationOptions(options), queryClient);
     }
+
+export const getGetBookAuthorBiosUrl = (id: number,) => {
+
+
+
+
+  return `/api/books/${id}/author-bios`
+}
+
+/**
+ * @summary Cached Wikipedia biographies for the authors of a private library book
+ */
+export const getBookAuthorBios = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AuthorBio[]> => {
+
+  return customFetch<AuthorBio[]>(getGetBookAuthorBiosUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBookAuthorBiosQueryKey = (id: number,) => {
+    return [
+    `/api/books/${id}/author-bios`
+    ] as const;
+    }
+
+
+export const getGetBookAuthorBiosQueryOptions = <TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookAuthorBiosQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookAuthorBios>>> = ({ signal }) => getBookAuthorBios(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBookAuthorBiosQueryResult = NonNullable<Awaited<ReturnType<typeof getBookAuthorBios>>>
+export type GetBookAuthorBiosQueryError = ErrorType<void>
+
+
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookAuthorBios>>,
+          TError,
+          Awaited<ReturnType<typeof getBookAuthorBios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookAuthorBios>>,
+          TError,
+          Awaited<ReturnType<typeof getBookAuthorBios>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Cached Wikipedia biographies for the authors of a private library book */
+export function useGetBookAuthorBios<TData = Awaited<ReturnType<typeof getBookAuthorBios>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBookAuthorBios>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBookAuthorBiosQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getSetBookStarUrl = (id: number,) => {
 
@@ -1575,25 +1631,11 @@ export const getSetBookStarUrl = (id: number,) => {
 export const setBookStar = async (id: number,
     starInput: StarInput, options?: Parameters<typeof customFetch>[1]): Promise<Book> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<Book>(getSetBookStarUrl(id),
+  return customFetch<Book>(getSetBookStarUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(starInput)
   }
 );}
@@ -1636,9 +1678,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SetBookStarMutationError = ErrorType<void>
     export type SetBookStarMutationVariables = {id: number;data: BodyType<StarInput>}
 
-    /**
- * @summary Star or unstar a book
- */
+    /** @summary Star or unstar a book */
 export const useSetBookStar = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setBookStar>>, TError,SetBookStarMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -1705,6 +1745,7 @@ export type GetDashboardSummaryQueryResult = NonNullable<Awaited<ReturnType<type
 export type GetDashboardSummaryQueryError = ErrorType<unknown>
 
 
+/** @summary Get reading totals and genre statistics */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1715,6 +1756,7 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get reading totals and genre statistics */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1725,14 +1767,12 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get reading totals and genre statistics */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get reading totals and genre statistics
- */
-
+/** @summary Get reading totals and genre statistics */
 export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1814,6 +1854,8 @@ export type SearchCatalogQueryError = ErrorType<CatalogError>
 
 
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
+/** @summary Search Open Library for book details */
+export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchCatalog>>,
@@ -1824,6 +1866,8 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
+/** @summary Search Open Library for book details */
+export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchCatalog>>,
@@ -1842,6 +1886,13 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
  */
 
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
+/** @summary Search Open Library for book details */
+export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
+ params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Search Open Library for book details */
+export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1858,4 +1909,321 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
 
 
 
+
+export const getSearchBookstoresUrl = () => {
+
+
+
+
+  return `/api/bookstores/search`
+}
+
+/**
+ * @summary Search for nearby bookstores by location or ZIP code
+ */
+export const searchBookstores = async (bookstoreSearchInput: BookstoreSearchInput, options?: Parameters<typeof customFetch>[1]): Promise<Bookstore[]> => {
+
+  return customFetch<Bookstore[]>(getSearchBookstoresUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreSearchInput)
+  }
+);}
+
+
+
+
+
+export const getSearchBookstoresMutationKey = () => ['searchBookstores'] as const;
+
+export const getSearchBookstoresMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext> => {
+
+const mutationKey = getSearchBookstoresMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof searchBookstores>>, SearchBookstoresMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  searchBookstores(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SearchBookstoresMutationResult = NonNullable<Awaited<ReturnType<typeof searchBookstores>>>
+    export type SearchBookstoresMutationBody = BodyType<BookstoreSearchInput>
+    export type SearchBookstoresMutationError = ErrorType<void>
+    export type SearchBookstoresMutationVariables = {data: BodyType<BookstoreSearchInput>}
+
+    /** @summary Search for nearby bookstores by location or ZIP code */
+export const useSearchBookstores = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof searchBookstores>>,
+        TError,
+        SearchBookstoresMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSearchBookstoresMutationOptions(options), queryClient);
+    }
+
+export const getListBookstoreFavoritesUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites`
+}
+
+/**
+ * @summary List the signed-in reader’s saved bookstores
+ */
+export const listBookstoreFavorites = async ( options?: Parameters<typeof customFetch>[1]): Promise<Bookstore[]> => {
+
+  return customFetch<Bookstore[]>(getListBookstoreFavoritesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBookstoreFavoritesQueryKey = () => {
+    return [
+    `/api/bookstores/favorites`
+    ] as const;
+    }
+
+
+export const getListBookstoreFavoritesQueryOptions = <TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBookstoreFavoritesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBookstoreFavorites>>> = ({ signal }) => listBookstoreFavorites({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBookstoreFavoritesQueryResult = NonNullable<Awaited<ReturnType<typeof listBookstoreFavorites>>>
+export type ListBookstoreFavoritesQueryError = ErrorType<unknown>
+
+
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBookstoreFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBookstoreFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBookstoreFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBookstoreFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListBookstoreFavoritesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveBookstoreFavoriteUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites`
+}
+
+/**
+ * @summary Save a bookstore for the signed-in reader
+ */
+export const saveBookstoreFavorite = async (bookstoreFavoriteInput: BookstoreFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<BookstoreFavoriteStatus> => {
+
+  return customFetch<BookstoreFavoriteStatus>(getSaveBookstoreFavoriteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getSaveBookstoreFavoriteMutationKey = () => ['saveBookstoreFavorite'] as const;
+
+export const getSaveBookstoreFavoriteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getSaveBookstoreFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveBookstoreFavorite>>, SaveBookstoreFavoriteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveBookstoreFavorite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveBookstoreFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof saveBookstoreFavorite>>>
+    export type SaveBookstoreFavoriteMutationBody = BodyType<BookstoreFavoriteInput>
+    export type SaveBookstoreFavoriteMutationError = ErrorType<void>
+    export type SaveBookstoreFavoriteMutationVariables = {data: BodyType<BookstoreFavoriteInput>}
+
+    /** @summary Save a bookstore for the signed-in reader */
+export const useSaveBookstoreFavorite = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveBookstoreFavorite>>,
+        TError,
+        SaveBookstoreFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveBookstoreFavoriteMutationOptions(options), queryClient);
+    }
+
+export const getRemoveBookstoreFavoriteUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites/remove`
+}
+
+/**
+ * @summary Remove a saved bookstore from the signed-in reader’s favorites
+ */
+export const removeBookstoreFavorite = async (bookstoreFavoriteInput: BookstoreFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<BookstoreFavoriteStatus> => {
+
+  return customFetch<BookstoreFavoriteStatus>(getRemoveBookstoreFavoriteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getRemoveBookstoreFavoriteMutationKey = () => ['removeBookstoreFavorite'] as const;
+
+export const getRemoveBookstoreFavoriteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getRemoveBookstoreFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeBookstoreFavorite>>, RemoveBookstoreFavoriteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  removeBookstoreFavorite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveBookstoreFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof removeBookstoreFavorite>>>
+    export type RemoveBookstoreFavoriteMutationBody = BodyType<BookstoreFavoriteInput>
+    export type RemoveBookstoreFavoriteMutationError = ErrorType<unknown>
+    export type RemoveBookstoreFavoriteMutationVariables = {data: BodyType<BookstoreFavoriteInput>}
+
+    /** @summary Remove a saved bookstore from the signed-in reader’s favorites */
+export const useRemoveBookstoreFavorite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeBookstoreFavorite>>,
+        TError,
+        RemoveBookstoreFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveBookstoreFavoriteMutationOptions(options), queryClient);
+    }
 

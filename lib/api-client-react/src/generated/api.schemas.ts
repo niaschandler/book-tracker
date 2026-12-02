@@ -5,6 +5,70 @@
  * Book Tracker API
  * OpenAPI spec version: 0.1.0
  */
+export type BookstoreSearchInput = {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+  /**
+     * @minimum 100
+     * @maximum 50000
+     */
+  radiusMeters?: number;
+} | {
+  /** @pattern ^[0-9]{5}$ */
+  zip: string;
+};
+
+export interface Bookstore {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  placeId: string;
+  name: string;
+  address: string;
+  mapsUrl: string;
+}
+
+export interface BookstoreFavoriteInput {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  placeId: string;
+}
+
+export interface BookstoreFavoriteStatus {
+  placeId: string;
+  saved: boolean;
+}
+
+export type AuthorBioStatus = typeof AuthorBioStatus[keyof typeof AuthorBioStatus];
+
+
+export const AuthorBioStatus = {
+  found: 'found',
+  not_found: 'not_found',
+} as const;
+
+export interface AuthorBio {
+  author: string;
+  authorKey: string;
+  /** @nullable */
+  summary: string | null;
+  /** @nullable */
+  wikiUrl: string | null;
+  status: AuthorBioStatus;
+  fetchedAt: string;
+}
+
 export interface AuthReader {
   id: string;
   /** @nullable */
@@ -145,6 +209,28 @@ export interface Book {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface Audiobook {
+  found: boolean;
+  /** @nullable */
+  appleCollectionId: number | null;
+  /** @nullable */
+  title: string | null;
+  /** @nullable */
+  storeUrl: string | null;
+  /** @nullable */
+  price: number | null;
+  /** @nullable */
+  currency: string | null;
+  /** @nullable */
+  previewUrl: string | null;
+  checkedAt: string;
+}
+
+export type BookDetail = Book & ({
+  /** Null if Apple is temporarily unavailable; successful checks are cached. */
+  audiobook: Audiobook | null;
+});
 
 export interface BookInput {
   /**
@@ -360,12 +446,12 @@ export interface CurrentUserResponse {
 }
 
 export type ListBooksParams = {
-search?: string;
-status?: BookStatus;
-genre?: string;
-starredOnly?: boolean;
-isOwned?: boolean;
-sort?: ListBooksSort;
+  search?: string;
+  status?: BookStatus;
+  genre?: string;
+  starredOnly?: boolean;
+  isOwned?: boolean;
+  sort?: ListBooksSort;
 };
 
 export type ListBooksSort = typeof ListBooksSort[keyof typeof ListBooksSort];
@@ -379,22 +465,16 @@ export const ListBooksSort = {
 } as const;
 
 export type PickNextBookParams = {
-genre?: string;
-/**
- * Exclude this genre to explore a different part of your want-to-read list
- */
-excludeGenre?: string;
-/**
- * @minimum 1
- */
-maxPages?: number;
-moodTag?: string;
+  genre?: string;
+  /** Exclude this genre to explore a different part of your want-to-read list */
+  excludeGenre?: string;
+  /** @minimum 1 */
+  maxPages?: number;
+  moodTag?: string;
 };
 
 export type SearchCatalogParams = {
-/**
- * @minLength 2
- */
-q: string;
+  /** @minLength 2 */
+  q: string;
 };
 

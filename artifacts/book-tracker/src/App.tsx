@@ -11,7 +11,7 @@ import {
   type CatalogBook, type BookStatus,
 } from '@workspace/api-client-react';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bookmark, Check,
+  ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, Store,
   CircleHelp, Compass, Library, LogOut,
   Menu, Plus, Search, SlidersHorizontal, Sparkles, Star, Trash2, X,
 } from 'lucide-react';
@@ -22,6 +22,7 @@ import { DeleteBookDialog } from '@/components/DeleteBookDialog';
 import { StarBookButton } from '@/components/StarBookButton';
 import { ExportLibraryButton } from '@/components/ExportLibraryButton';
 import { ImportLibraryButton } from '@/components/ImportLibraryButton';
+import { AuthorBios } from '@/components/AuthorBios';
 import { refreshLibrary } from '@/lib/library-cache';
 import { requiredBookErrors } from '@/lib/book-form-validation';
 import { catalogFormValues } from '@/lib/catalog-selection';
@@ -31,6 +32,9 @@ import { BookshelfWall } from '@/components/shelf/Bookshelf';
 import { ReadingRhythmChart } from '@/components/dashboard/ReadingRhythmChart';
 import { RecordBook, longestDetail, fastestDetail } from '@/components/dashboard/RecordBooks';
 import { NextBookPicker } from '@/components/next/NextBookPicker';
+import { AudiobookInfo } from '@/components/AudiobookInfo';
+import { BookstoresPage } from '@/components/BookstoresPage';
+import { WeatherPick } from '@/components/weather/WeatherPick';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -65,6 +69,7 @@ function AppShell({ children, section }: { children: ReactNode; section: string 
     { href: '/starred', label: 'Starred', icon: Star },
     { href: '/shelf', label: 'Bookshelf', icon: Bookmark },
     { href: '/next', label: 'Choose a book', icon: Compass },
+    { href: '/bookstores', label: 'Bookstores', icon: Store },
   ];
   return <div className="min-h-[100dvh] bg-[#efe4cf] text-[#2e1d14]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[250px] flex-col wood-panel px-5 pb-6 pt-7 text-[#f4efdf] transition-transform duration-300 md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`} style={{backgroundImage:`linear-gradient(180deg, rgba(20,9,4,.6), rgba(20,9,4,.92)), url(${assetBase}reading-room.png)`}}>
@@ -319,7 +324,7 @@ function BookDetail({id}:{id:number}) {
   const [editing,setEditing]=useState(false);const [confirmDelete,setConfirmDelete]=useState(false);const [,setLocation]=useLocation();
   const book=query.data;
   const changeStatus=(status:BookStatus)=>{if(!book)return;update.mutate({id,data:{status}},{onSuccess:()=>{qc.invalidateQueries({queryKey:getGetBookQueryKey(id)});qc.invalidateQueries({queryKey:getListBooksQueryKey()});qc.invalidateQueries({queryKey:getGetDashboardSummaryQueryKey()});}});};
-  if(query.isLoading)return <AppShell section="/books"><div className="grid animate-pulse gap-8 md:grid-cols-[260px_1fr]"><div className="aspect-[.68] rounded-xl bg-[#e3d4b7]"/><div className="h-64 rounded-xl bg-[#e3d4b7]"/></div></AppShell>;
+  if(query.isLoading)return <AppShell section="/books"><div className="grid animate-pulse gap-8 md:grid-cols-[260px_1fr]"><div className="aspect-[.68] rounded-xl bg-[#e3d4b7]"/><div><div className="h-64 rounded-xl bg-[#e3d4b7]"/><AudiobookInfo checking/></div></div></AppShell>;
   if(query.isError&&query.error.status!==404)return <AppShell section="/books"><ErrorMessage retry={()=>query.refetch()}/></AppShell>;
   if(!book||query.isError)return <AppShell section="/books"><div role="status" className="rounded-[24px] border border-dashed border-[#cfc6b4] bg-[#f8f5eb] px-6 py-14 text-center"><h1 className="font-serif text-3xl text-[#6a3420]">Book not found</h1><p className="mt-3 text-sm text-[#778477]">This book is no longer in your library.</p><Link href="/books" className="mt-6 inline-flex rounded-full bg-[#2d5a3d] px-5 py-3 text-xs font-semibold text-[#f8f0de]">Back to your library</Link></div></AppShell>;
   return <AppShell section="/books"><Link href="/books" className="mb-7 inline-flex items-center gap-2 text-xs font-semibold text-[#65806b] no-underline"><ArrowLeft size={15}/> Back to your library</Link>
@@ -328,9 +333,11 @@ function BookDetail({id}:{id:number}) {
         <div className="mt-6 flex flex-wrap items-center gap-3">{book.rating&&<span className="tracking-[.14em] text-[#b08443]">{'★'.repeat(book.rating)}<span className="text-[#d9d1c0]">{'☆'.repeat(5-book.rating)}</span></span>}<span className="rounded-full bg-[#e7e1d3] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[.12em] text-[#57705d]">{statusLabels[book.status]}</span>{book.pages&&<span className="font-mono text-[10px] text-[#839084]">{book.pages} pages</span>}</div>
         <div className="mt-8 max-w-[760px] border-y border-[#d6c29c] py-5"><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">Where this story sits</p><div className="mt-3 flex flex-wrap gap-2">{Object.entries(statusLabels).map(([value,label])=><button key={value} onClick={()=>changeStatus(value as BookStatus)} className={`rounded-full border px-4 py-2 text-xs transition ${book.status===value?'border-[#6a3420] bg-[#6a3420] text-[#f8f2e3]':'border-[#d8d2c4] text-[#5e4232] hover:bg-[#e8e3d7]'}`}>{book.status===value&&<Check className="mr-1 inline" size={13}/>} {label}</button>)}</div></div>
         <p className="mt-5 text-sm text-[#5e4232]">{book.isOwned?'Owned · In your collection':'Not owned'}{book.isbn?` · ISBN ${book.isbn}`:''}</p>
+        <AudiobookInfo audiobook={book.audiobook} checking={query.isFetching}/>
         {book.description&&<p className="mt-4 max-w-[760px] whitespace-pre-wrap text-sm leading-6 text-[#5e4232]">{book.description}</p>}
         <div className="mt-7 grid max-w-[760px] gap-5 sm:grid-cols-2"><div><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">Reading dates</p><p className="mt-2 text-sm text-[#5e4232]">{book.startedOn?`Started ${prettyDate(book.startedOn)}`:'No start date recorded'}{book.finishedOn?` · finished ${prettyDate(book.finishedOn)}`:''}</p></div>{book.moodTags?.length>0&&<div><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">The feeling</p><div className="mt-2 flex flex-wrap gap-2">{book.moodTags.map(tag=><span key={tag} className="rounded-full bg-[#e7e1d3] px-3 py-1 text-[11px] text-[#5e4232]">{tag}</span>)}</div></div>}</div>
         <div className="mt-8 max-w-[760px] rounded-2xl bg-[#ebe4d6] p-5 md:p-7"><p className="font-mono text-[9px] uppercase tracking-[.17em] text-[#a17d50]">Notes to self</p><p className="mt-3 whitespace-pre-wrap font-serif text-xl leading-relaxed text-[#3b5a47]">{book.notes||'Nothing written down yet. A sentence, a thought, a favorite passage — leave a note for the reader you will be later.'}</p></div>
+        <AuthorBios book={book}/>
         <div className="mt-6"><button onClick={()=>setConfirmDelete(true)} className="inline-flex items-center gap-2 text-xs text-[#a35e4d]"><Trash2 size={14}/> Remove from my library</button>{update.isError&&<p className="mt-2 text-xs text-[#a7453c]">That change could not be saved.</p>}</div>
       </div></div>
     <BookDialog open={editing} initial={book} onClose={()=>setEditing(false)}/>
@@ -362,7 +369,7 @@ function Shelf() {
 }
 
 function NextBook() {
-  return <AppShell section="/next"><PageTitle eyebrow="The open question" title="What shall I read?" sub="Draw one book at random from your Want to read shelf, within whatever boundaries you set."/><NextBookPicker/></AppShell>;
+  return <AppShell section="/next"><PageTitle eyebrow="The open question" title="What shall I read?" sub="Draw one book at random from your Want to read shelf, within whatever boundaries you set."/><NextBookPicker/><WeatherPick/></AppShell>;
 }
 
 function AuthPanel({ mode }: { mode: 'sign-in' | 'sign-up' }) {
@@ -398,6 +405,7 @@ function HomeRedirect() {
 function ProtectedDashboard(){return <RouteGate><Dashboard/></RouteGate>;}
 function ProtectedBooks(){return <RouteGate><BooksPage/></RouteGate>;}
 function ProtectedStarred(){return <RouteGate><BooksPage starredView/></RouteGate>;}
+function ProtectedBookstores(){return <RouteGate><AppShell section="/bookstores"><BookstoresPage/></AppShell></RouteGate>;}
 function ProtectedShelf(){return <RouteGate><Shelf/></RouteGate>;}
 function ProtectedNext(){return <RouteGate><NextBook/></RouteGate>;}
 function ProtectedDetail(){const {id}=useParams<{id:string}>();return id?<RouteGate><BookDetail id={Number(id)}/></RouteGate>:<Redirect to="/books"/>;}
@@ -414,6 +422,7 @@ function AppRoutes(){
       <Route path="/books/:id" component={ProtectedDetail}/>
       <Route path="/shelf" component={ProtectedShelf}/>
       <Route path="/next" component={ProtectedNext}/>
+      <Route path="/bookstores" component={ProtectedBookstores}/>
       <Route component={NotFoundPage}/>
     </Switch><SessionNotices/><Toaster/></TooltipProvider></AuthProvider></QueryClientProvider>;
 }

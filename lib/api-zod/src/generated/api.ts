@@ -95,6 +95,7 @@ export const ListBooksQueryParams = zod.object({
   "sort": zod.enum(['newest', 'title', 'rating', 'pages']).optional()
 })
 
+export const listBooksResponseRatingMin = 1;
 export const listBooksResponseRatingMax = 5;
 
 
@@ -106,7 +107,7 @@ export const ListBooksResponseItem = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(listBooksResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(listBooksResponseRatingMin).max(listBooksResponseRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -128,17 +129,23 @@ export const ListBooksResponse = zod.array(ListBooksResponseItem)
 /**
  * @summary Add a book to the signed-in user's library
  */
+export const createBookBodyTitleMin = 1;
 export const createBookBodyTitleMax = 300;
 
+export const createBookBodyAuthorMin = 1;
 export const createBookBodyAuthorMax = 2000;
 
+export const createBookBodyAuthorsItemMin = 1;
 export const createBookBodyAuthorsItemMax = 240;
 
+export const createBookBodyAuthorsMin = 1;
 export const createBookBodyAuthorsMax = 20;
 
 export const createBookBodyGenreMax = 120;
 
+export const createBookBodyPagesMin = 1;
 
+export const createBookBodyRatingMin = 1;
 export const createBookBodyRatingMax = 5;
 
 export const createBookBodyIsbnMax = 32;
@@ -157,12 +164,12 @@ export const createBookBodyNotesMax = 10000;
 
 
 export const CreateBookBody = zod.object({
-  "title": zod.string().min(1).max(createBookBodyTitleMax),
-  "author": zod.string().min(1).max(createBookBodyAuthorMax),
-  "authors": zod.array(zod.string().min(1).max(createBookBodyAuthorsItemMax)).min(1).max(createBookBodyAuthorsMax).optional(),
+  "title": zod.string().min(createBookBodyTitleMin).max(createBookBodyTitleMax),
+  "author": zod.string().min(createBookBodyAuthorMin).max(createBookBodyAuthorMax),
+  "authors": zod.array(zod.string().min(createBookBodyAuthorsItemMin).max(createBookBodyAuthorsItemMax)).min(createBookBodyAuthorsMin).max(createBookBodyAuthorsMax).optional(),
   "genre": zod.string().max(createBookBodyGenreMax).nullish(),
-  "pages": zod.number().int().min(1).nullish(),
-  "rating": zod.number().int().min(1).max(createBookBodyRatingMax).nullish(),
+  "pages": zod.number().int().min(createBookBodyPagesMin).nullish(),
+  "rating": zod.number().int().min(createBookBodyRatingMin).max(createBookBodyRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean().optional(),
   "isbn": zod.string().max(createBookBodyIsbnMax).nullish(),
@@ -176,6 +183,7 @@ export const CreateBookBody = zod.object({
   "finishedOn": zod.string().nullish()
 })
 
+export const createBookResponseRatingMin = 1;
 export const createBookResponseRatingMax = 5;
 
 
@@ -187,7 +195,7 @@ export const CreateBookResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(createBookResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(createBookResponseRatingMin).max(createBookResponseRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -210,6 +218,7 @@ export const CreateBookResponse = zod.object({
  */
 export const previewLibraryImportBodyRowsItemRowMin = 2;
 
+export const previewLibraryImportBodyRowsMin = 1;
 export const previewLibraryImportBodyRowsMax = 2000;
 
 
@@ -218,7 +227,7 @@ export const PreviewLibraryImportBody = zod.object({
   "rows": zod.array(zod.object({
   "row": zod.number().int().min(previewLibraryImportBodyRowsItemRowMin),
   "values": zod.record(zod.string(), zod.string())
-})).min(1).max(previewLibraryImportBodyRowsMax)
+})).min(previewLibraryImportBodyRowsMin).max(previewLibraryImportBodyRowsMax)
 })
 
 export const PreviewLibraryImportResponse = zod.object({
@@ -240,6 +249,7 @@ export const PreviewLibraryImportResponse = zod.object({
  */
 export const confirmLibraryImportBodyRowsItemRowMin = 2;
 
+export const confirmLibraryImportBodyRowsMin = 1;
 export const confirmLibraryImportBodyRowsMax = 2000;
 
 export const confirmLibraryImportBodyPreviewTokenMin = 64;
@@ -251,7 +261,7 @@ export const ConfirmLibraryImportBody = zod.object({
   "rows": zod.array(zod.object({
   "row": zod.number().int().min(confirmLibraryImportBodyRowsItemRowMin),
   "values": zod.record(zod.string(), zod.string())
-})).min(1).max(confirmLibraryImportBodyRowsMax),
+})).min(confirmLibraryImportBodyRowsMin).max(confirmLibraryImportBodyRowsMax),
   "previewToken": zod.string().min(confirmLibraryImportBodyPreviewTokenMin).max(confirmLibraryImportBodyPreviewTokenMax)
 })
 
@@ -264,6 +274,7 @@ export const ConfirmLibraryImportResponse = zod.object({
 /**
  * @summary Export the signed-in user's books
  */
+export const exportBooksResponseRatingMin = 1;
 export const exportBooksResponseRatingMax = 5;
 
 
@@ -275,7 +286,7 @@ export const ExportBooksResponseItem = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(exportBooksResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(exportBooksResponseRatingMin).max(exportBooksResponseRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -297,16 +308,18 @@ export const ExportBooksResponse = zod.array(ExportBooksResponseItem)
 /**
  * @summary Pick a random book from the want-to-read shelf
  */
+export const pickNextBookQueryMaxPagesMin = 1;
 
 
 
 export const PickNextBookQueryParams = zod.object({
   "genre": zod.coerce.string().optional(),
   "excludeGenre": zod.coerce.string().optional().describe('Exclude this genre to explore a different part of your want-to-read list'),
-  "maxPages": zod.coerce.number().int().min(1).optional(),
+  "maxPages": zod.coerce.number().int().min(pickNextBookQueryMaxPagesMin).optional(),
   "moodTag": zod.coerce.string().optional()
 })
 
+export const pickNextBookResponseBookOneRatingMin = 1;
 export const pickNextBookResponseBookOneRatingMax = 5;
 
 
@@ -319,7 +332,7 @@ export const PickNextBookResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(pickNextBookResponseBookOneRatingMax).nullish(),
+  "rating": zod.number().int().min(pickNextBookResponseBookOneRatingMin).max(pickNextBookResponseBookOneRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -341,14 +354,16 @@ export const PickNextBookResponse = zod.object({
 /**
  * @summary Get one book from the signed-in user's library
  */
+export const getBookPathIdMin = 1;
 
 
 
 export const GetBookParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(getBookPathIdMin)
 })
 
-export const getBookResponseRatingMax = 5;
+export const getBookResponseOneRatingMin = 1;
+export const getBookResponseOneRatingMax = 5;
 
 
 
@@ -359,7 +374,7 @@ export const GetBookResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(getBookResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(getBookResponseOneRatingMin).max(getBookResponseOneRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -374,30 +389,48 @@ export const GetBookResponse = zod.object({
   "starred": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
-})
+}).and(zod.object({
+  "audiobook": zod.union([zod.object({
+  "found": zod.boolean(),
+  "appleCollectionId": zod.number().int().nullable(),
+  "title": zod.string().nullable(),
+  "storeUrl": zod.string().nullable(),
+  "price": zod.number().nullable(),
+  "currency": zod.string().nullable(),
+  "previewUrl": zod.string().nullable(),
+  "checkedAt": zod.coerce.date()
+}),zod.null()]).describe('Null if Apple is temporarily unavailable; successful checks are cached.')
+}))
 
 
 /**
  * @summary Update one book
  */
+export const updateBookPathIdMin = 1;
 
 
 
 export const UpdateBookParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(updateBookPathIdMin)
 })
 
+export const updateBookBodyTitleMin = 1;
 export const updateBookBodyTitleMax = 300;
 
+export const updateBookBodyAuthorMin = 1;
 export const updateBookBodyAuthorMax = 2000;
 
+export const updateBookBodyAuthorsItemMin = 1;
 export const updateBookBodyAuthorsItemMax = 240;
 
+export const updateBookBodyAuthorsMin = 1;
 export const updateBookBodyAuthorsMax = 20;
 
 export const updateBookBodyGenreMax = 120;
 
+export const updateBookBodyPagesMin = 1;
 
+export const updateBookBodyRatingMin = 1;
 export const updateBookBodyRatingMax = 5;
 
 export const updateBookBodyIsbnMax = 32;
@@ -416,12 +449,12 @@ export const updateBookBodyNotesMax = 10000;
 
 
 export const UpdateBookBody = zod.object({
-  "title": zod.string().min(1).max(updateBookBodyTitleMax).optional(),
-  "author": zod.string().min(1).max(updateBookBodyAuthorMax).optional(),
-  "authors": zod.array(zod.string().min(1).max(updateBookBodyAuthorsItemMax)).min(1).max(updateBookBodyAuthorsMax).optional(),
+  "title": zod.string().min(updateBookBodyTitleMin).max(updateBookBodyTitleMax).optional(),
+  "author": zod.string().min(updateBookBodyAuthorMin).max(updateBookBodyAuthorMax).optional(),
+  "authors": zod.array(zod.string().min(updateBookBodyAuthorsItemMin).max(updateBookBodyAuthorsItemMax)).min(updateBookBodyAuthorsMin).max(updateBookBodyAuthorsMax).optional(),
   "genre": zod.string().max(updateBookBodyGenreMax).nullish(),
-  "pages": zod.number().int().min(1).nullish(),
-  "rating": zod.number().int().min(1).max(updateBookBodyRatingMax).nullish(),
+  "pages": zod.number().int().min(updateBookBodyPagesMin).nullish(),
+  "rating": zod.number().int().min(updateBookBodyRatingMin).max(updateBookBodyRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']).optional(),
   "isOwned": zod.boolean().optional(),
   "isbn": zod.string().max(updateBookBodyIsbnMax).nullish(),
@@ -435,6 +468,7 @@ export const UpdateBookBody = zod.object({
   "finishedOn": zod.string().nullish()
 })
 
+export const updateBookResponseRatingMin = 1;
 export const updateBookResponseRatingMax = 5;
 
 
@@ -446,7 +480,7 @@ export const UpdateBookResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(updateBookResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(updateBookResponseRatingMin).max(updateBookResponseRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -467,30 +501,55 @@ export const UpdateBookResponse = zod.object({
 /**
  * @summary Delete one book
  */
+export const deleteBookPathIdMin = 1;
 
 
 
 export const DeleteBookParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(deleteBookPathIdMin)
 })
 
 export const DeleteBookResponse = zod.void()
 
 
 /**
+ * @summary Cached Wikipedia biographies for the authors of a private library book
+ */
+export const getBookAuthorBiosPathIdMin = 1;
+
+
+
+export const GetBookAuthorBiosParams = zod.object({
+  "id": zod.coerce.number().int().min(getBookAuthorBiosPathIdMin)
+})
+
+export const GetBookAuthorBiosResponseItem = zod.object({
+  "author": zod.string(),
+  "authorKey": zod.string(),
+  "summary": zod.string().nullable(),
+  "wikiUrl": zod.string().nullable(),
+  "status": zod.enum(['found', 'not_found']),
+  "fetchedAt": zod.coerce.date()
+})
+export const GetBookAuthorBiosResponse = zod.array(GetBookAuthorBiosResponseItem)
+
+
+/**
  * @summary Star or unstar a book
  */
+export const setBookStarPathIdMin = 1;
 
 
 
 export const SetBookStarParams = zod.object({
-  "id": zod.coerce.number().int().min(1)
+  "id": zod.coerce.number().int().min(setBookStarPathIdMin)
 })
 
 export const SetBookStarBody = zod.object({
   "starred": zod.boolean()
 })
 
+export const setBookStarResponseRatingMin = 1;
 export const setBookStarResponseRatingMax = 5;
 
 
@@ -502,7 +561,7 @@ export const SetBookStarResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(setBookStarResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(setBookStarResponseRatingMin).max(setBookStarResponseRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -523,8 +582,10 @@ export const SetBookStarResponse = zod.object({
 /**
  * @summary Get reading totals and genre statistics
  */
+export const getDashboardSummaryResponseLongestReadBookOneRatingMin = 1;
 export const getDashboardSummaryResponseLongestReadBookOneRatingMax = 5;
 
+export const getDashboardSummaryResponseFastestReadBookOneRatingMin = 1;
 export const getDashboardSummaryResponseFastestReadBookOneRatingMax = 5;
 
 
@@ -547,7 +608,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(getDashboardSummaryResponseLongestReadBookOneRatingMax).nullish(),
+  "rating": zod.number().int().min(getDashboardSummaryResponseLongestReadBookOneRatingMin).max(getDashboardSummaryResponseLongestReadBookOneRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -570,7 +631,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(1).max(getDashboardSummaryResponseFastestReadBookOneRatingMax).nullish(),
+  "rating": zod.number().int().min(getDashboardSummaryResponseFastestReadBookOneRatingMin).max(getDashboardSummaryResponseFastestReadBookOneRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -617,5 +678,96 @@ export const SearchCatalogResponseItem = zod.object({
   "publishedYear": zod.number().int().nullish()
 })
 export const SearchCatalogResponse = zod.array(SearchCatalogResponseItem)
+
+
+/**
+ * @summary Search for nearby bookstores by location or ZIP code
+ */
+export const searchBookstoresBodyOneLatitudeMin = -90;
+export const searchBookstoresBodyOneLatitudeMax = 90;
+
+export const searchBookstoresBodyOneLongitudeMin = -180;
+export const searchBookstoresBodyOneLongitudeMax = 180;
+
+export const searchBookstoresBodyOneRadiusMetersDefault = 5000;
+export const searchBookstoresBodyOneRadiusMetersMin = 100;
+export const searchBookstoresBodyOneRadiusMetersMax = 50000;
+
+export const searchBookstoresBodyTwoZipRegExp = new RegExp('^[0-9]{5}$');
+
+
+export const SearchBookstoresBody = zod.union([zod.object({
+  "latitude": zod.number().min(searchBookstoresBodyOneLatitudeMin).max(searchBookstoresBodyOneLatitudeMax),
+  "longitude": zod.number().min(searchBookstoresBodyOneLongitudeMin).max(searchBookstoresBodyOneLongitudeMax),
+  "radiusMeters": zod.number().int().min(searchBookstoresBodyOneRadiusMetersMin).max(searchBookstoresBodyOneRadiusMetersMax).default(searchBookstoresBodyOneRadiusMetersDefault)
+}),zod.object({
+  "zip": zod.string().regex(searchBookstoresBodyTwoZipRegExp)
+})])
+
+export const searchBookstoresResponsePlaceIdMin = 1;
+export const searchBookstoresResponsePlaceIdMax = 255;
+
+
+
+export const SearchBookstoresResponseItem = zod.object({
+  "placeId": zod.string().min(searchBookstoresResponsePlaceIdMin).max(searchBookstoresResponsePlaceIdMax),
+  "name": zod.string(),
+  "address": zod.string(),
+  "mapsUrl": zod.string().url()
+})
+export const SearchBookstoresResponse = zod.array(SearchBookstoresResponseItem)
+
+
+/**
+ * @summary List the signed-in reader’s saved bookstores
+ */
+export const listBookstoreFavoritesResponsePlaceIdMin = 1;
+export const listBookstoreFavoritesResponsePlaceIdMax = 255;
+
+
+
+export const ListBookstoreFavoritesResponseItem = zod.object({
+  "placeId": zod.string().min(listBookstoreFavoritesResponsePlaceIdMin).max(listBookstoreFavoritesResponsePlaceIdMax),
+  "name": zod.string(),
+  "address": zod.string(),
+  "mapsUrl": zod.string().url()
+})
+export const ListBookstoreFavoritesResponse = zod.array(ListBookstoreFavoritesResponseItem)
+
+
+/**
+ * @summary Save a bookstore for the signed-in reader
+ */
+export const saveBookstoreFavoriteBodyPlaceIdMin = 1;
+export const saveBookstoreFavoriteBodyPlaceIdMax = 255;
+
+
+
+export const SaveBookstoreFavoriteBody = zod.object({
+  "placeId": zod.string().min(saveBookstoreFavoriteBodyPlaceIdMin).max(saveBookstoreFavoriteBodyPlaceIdMax)
+})
+
+export const SaveBookstoreFavoriteResponse = zod.object({
+  "placeId": zod.string(),
+  "saved": zod.boolean()
+})
+
+
+/**
+ * @summary Remove a saved bookstore from the signed-in reader’s favorites
+ */
+export const removeBookstoreFavoriteBodyPlaceIdMin = 1;
+export const removeBookstoreFavoriteBodyPlaceIdMax = 255;
+
+
+
+export const RemoveBookstoreFavoriteBody = zod.object({
+  "placeId": zod.string().min(removeBookstoreFavoriteBodyPlaceIdMin).max(removeBookstoreFavoriteBodyPlaceIdMax)
+})
+
+export const RemoveBookstoreFavoriteResponse = zod.object({
+  "placeId": zod.string(),
+  "saved": zod.boolean()
+})
 
 
