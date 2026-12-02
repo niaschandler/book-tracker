@@ -1854,8 +1854,6 @@ export type SearchCatalogQueryError = ErrorType<CatalogError>
 
 
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
-/** @summary Search Open Library for book details */
-export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchCatalog>>,
@@ -1866,8 +1864,6 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
-/** @summary Search Open Library for book details */
-export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchCatalog>>,
@@ -1886,13 +1882,6 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
  */
 
 export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<CatalogError>>(
-/** @summary Search Open Library for book details */
-export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
- params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Search Open Library for book details */
-export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog>>, TError = ErrorType<unknown>>(
  params: SearchCatalogParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
