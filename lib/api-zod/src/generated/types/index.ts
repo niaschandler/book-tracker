@@ -15,6 +15,7 @@ export * from './book';
 export * from './bookDetail';
 export * from './bookExport';
 export * from './bookInput';
+export * from './bookSaveError';
 export * from './bookStatus';
 export * from './bookstore';
 export * from './bookstoreFavoriteInput';

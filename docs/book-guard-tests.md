@@ -9,7 +9,7 @@ PostgreSQL database with the application schema:
 pnpm run test:book-guards
 ```
 
-Both test files are also included in `pnpm test` on the GitHub branch, so the
+These test files are also included in `pnpm test` on the GitHub branch, so the
 existing Tests workflow runs them automatically.
 
 The integration test uses `DATABASE_URL`. Use a test database, never production.
@@ -30,18 +30,21 @@ catalog tests; no Google key or real catalog requests are needed.
 
 ## Current expected results
 
-This is a tests-only change. The duplicate test intentionally exposes a missing
-feature: ordinary manual additions currently insert another book rather than
-rejecting duplicates. It is an active, failing test, not skipped or marked TODO.
-The catalog-priority test should pass.
+The branch now includes duplicate prevention and friendly form feedback, as well
+as the original acceptance tests. Sequentially adding the same edition returns
+HTTP 409, explains that it is already on the shelf, and preserves the first entry.
 
-Verification in Replit: **7 passed, 1 failed**. The failing duplicate test
-observed HTTP 201, no duplicate error message, and two persisted shelf entries.
-The expected behavior is HTTP 409, a duplicate error message, and one entry.
-Typechecking is checked separately from these intentional acceptance failures.
+Verification in Replit: **17 passed, 0 failed** across the original eight catalog
+and duplicate tests and nine identity, save-scope, and form-message checks.
+The duplicate test previously failed with HTTP 201 and two shelf entries; it now
+passes without weakening its assertions.
 
-The duplicate test specifies the same book and edition. It does not establish a
-policy for unrelated books with identical titles or different editions.
+Additional checks verify that different readers can save their own copy,
+legitimate editions remain separate, rejected additions leave no catalog row,
+and existing notes, ratings, and stars are preserved.
+
+This verification covers sequential additions, not simultaneous requests or
+spreadsheet-import races.
 
 ## What would break these tests?
 

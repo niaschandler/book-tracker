@@ -4,6 +4,7 @@ import { requireReader as requireAuth } from "../middlewares/replitSession";
 import {
   CreateBookBody,
   CreateBookResponse,
+  type BookSaveError,
   DeleteBookParams,
   EnsureCurrentUserResponse,
   GetBookParams,
@@ -33,7 +34,7 @@ import {
   starsTable,
   usersTable,
 } from "@workspace/db";
-import { createLibraryBook, getLibraryBook, listLibraryBooks, toApiBook, updateLibraryBook } from "../lib/library";
+import { createLibraryBook, DuplicateLibraryBook, getLibraryBook, listLibraryBooks, toApiBook, updateLibraryBook } from "../lib/library";
 import { previewImport } from "../lib/library-import";
 import { confirmImport, StaleImportPreview } from "../lib/library-import-commit";
 import { normalizeBookInput } from "../lib/book-validation";
@@ -107,8 +108,13 @@ router.post("/books", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   const userId = await resolveUserId(res.locals.clerkUserId as string);
-  const book = await createLibraryBook(userId, input);
-  res.status(201).json(CreateBookResponse.parse(toApiBook(book, new Set())));
+  try {
+    const book = await createLibraryBook(userId, input);
+    res.status(201).json(CreateBookResponse.parse(toApiBook(book, new Set())));
+  } catch (error) {
+    if (!(error instanceof DuplicateLibraryBook)) throw error;
+    res.status(409).json({ error: error.message } satisfies BookSaveError);
+  }
 });
 
 router.get("/books/export", requireAuth, async (_req, res): Promise<void> => {

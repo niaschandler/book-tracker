@@ -407,6 +407,10 @@ export interface PickResponse {
   book: Book | null;
 }
 
+export interface BookSaveError {
+  error: string;
+}
+
 export interface CatalogError {
   error: string;
 }
