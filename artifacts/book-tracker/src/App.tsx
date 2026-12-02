@@ -33,6 +33,7 @@ import { RecordBook, longestDetail, fastestDetail } from '@/components/dashboard
 import { NextBookPicker } from '@/components/next/NextBookPicker';
 import { AudiobookInfo } from '@/components/AudiobookInfo';
 import { BookstoresPage } from '@/components/BookstoresPage';
+import { WeatherPick } from '@/components/weather/WeatherPick';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -363,7 +364,7 @@ function Shelf() {
 }
 
 function NextBook() {
-  return <AppShell section="/next"><PageTitle eyebrow="The open question" title="What shall I read?" sub="Draw one book at random from your Want to read shelf, within whatever boundaries you set."/><NextBookPicker/></AppShell>;
+  return <AppShell section="/next"><PageTitle eyebrow="The open question" title="What shall I read?" sub="Draw one book at random from your Want to read shelf, within whatever boundaries you set."/><NextBookPicker/><WeatherPick/></AppShell>;
 }
 
 function AuthPanel({ mode }: { mode: 'sign-in' | 'sign-up' }) {
