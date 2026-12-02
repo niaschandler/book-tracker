@@ -653,7 +653,7 @@ export const GetDashboardSummaryResponse = zod.object({
 
 
 /**
- * @summary Search Open Library for book details
+ * @summary Search Open Library, then Google Books when no matches are found
  */
 export const searchCatalogQueryQMin = 2;
 
@@ -667,6 +667,11 @@ export const SearchCatalogResponseItem = zod.object({
   "key": zod.string(),
   "title": zod.string(),
   "author": zod.string(),
+  "source": zod.enum(['open_library', 'google_books']),
+  "authors": zod.array(zod.string()).optional(),
+  "openLibraryId": zod.string().nullish(),
+  "isbn": zod.string().nullish(),
+  "description": zod.string().nullish(),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
   "coverUrl": zod.string().nullish(),

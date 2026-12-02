@@ -17,6 +17,7 @@ tags:
   - name: dashboard
     description: Reading statistics
   - name: catalog
+    description: Open Library search with Google Books fallback
     description: Open Library search
   - name: bookstores
     description: Nearby bookstore search and saved favorites
@@ -315,7 +316,7 @@ paths:
     get:
       operationId: searchCatalog
       tags: [catalog]
-      summary: Search Open Library for book details
+      summary: Search Open Library, then Google Books when no matches are found
       parameters:
         - in: query
           name: q
@@ -329,6 +330,16 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/CatalogBook" }
+        "502":
+          description: A catalog provider is temporarily unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogError" }
+        "503":
+          description: Open Library has no matches and Google Books is not configured
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogError" }
   /bookstores/search:
     post:
       operationId: searchBookstores
@@ -683,13 +694,23 @@ components:
           anyOf:
             - { $ref: "#/components/schemas/Book" }
             - { type: "null" }
+    CatalogError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
     CatalogBook:
       type: object
-      required: [key, title, author]
+      required: [key, title, author, source]
       properties:
         key: { type: string }
         title: { type: string }
         author: { type: string }
+        source: { type: string, enum: [open_library, google_books] }
+        authors: { type: array, items: { type: string } }
+        openLibraryId: { type: ["string", "null"] }
+        isbn: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
         genre: { type: ["string", "null"] }
         pages: { type: ["integer", "null"] }
         coverUrl: { type: ["string", "null"] }

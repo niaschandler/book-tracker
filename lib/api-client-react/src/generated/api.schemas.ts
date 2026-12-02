@@ -407,10 +407,30 @@ export interface PickResponse {
   book: Book | null;
 }
 
+export interface CatalogError {
+  error: string;
+}
+
+export type CatalogBookSource = typeof CatalogBookSource[keyof typeof CatalogBookSource];
+
+
+export const CatalogBookSource = {
+  open_library: 'open_library',
+  google_books: 'google_books',
+} as const;
+
 export interface CatalogBook {
   key: string;
   title: string;
   author: string;
+  source: CatalogBookSource;
+  authors?: string[];
+  /** @nullable */
+  openLibraryId?: string | null;
+  /** @nullable */
+  isbn?: string | null;
+  /** @nullable */
+  description?: string | null;
   /** @nullable */
   genre?: string | null;
   /** @nullable */

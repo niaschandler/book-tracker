@@ -5,11 +5,20 @@
  * Book Tracker API
  * OpenAPI spec version: 0.1.0
  */
+import type { CatalogBookSource } from './catalogBookSource';
 
 export interface CatalogBook {
   key: string;
   title: string;
   author: string;
+  source: CatalogBookSource;
+  authors?: string[];
+  /** @nullable */
+  openLibraryId?: string | null;
+  /** @nullable */
+  isbn?: string | null;
+  /** @nullable */
+  description?: string | null;
   /** @nullable */
   genre?: string | null;
   /** @nullable */

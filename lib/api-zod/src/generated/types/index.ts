@@ -24,6 +24,8 @@ export * from './bookUpdate';
 export * from './browserLoginProof';
 export * from './browserLoginSession';
 export * from './catalogBook';
+export * from './catalogBookSource';
+export * from './catalogError';
 export * from './currentUserResponse';
 export * from './dashboardSummary';
 export * from './genreCount';

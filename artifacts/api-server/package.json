@@ -11,6 +11,7 @@
     "test:data-isolation": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/data-isolation.integration.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:dashboard-read-count": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/dashboard-read-count.integration.test.ts",
+    "test:catalog": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/catalog-search.test.ts ../artifacts/api-server/src/lib/catalog-search.integration.test.ts ../artifacts/book-tracker/src/lib/catalog-selection.test.ts",
     "test:audiobooks": "pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/audiobooks.integration.test.ts"
   },
   "dependencies": {
