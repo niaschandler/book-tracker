@@ -40,6 +40,7 @@ import { normalizeBookInput } from "../lib/book-validation";
 import { findLibraryBooks } from "../lib/book-search";
 import { computeDashboardSummary } from "../lib/dashboard-summary";
 import { pickNextLibraryBook } from "../lib/book-picker";
+import { CatalogSearchError, searchCatalog } from "../lib/catalog-search";
 
 const router: IRouter = Router();
 
@@ -302,46 +303,17 @@ router.get("/catalog/search", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const url = new URL("https://openlibrary.org/search.json");
-  url.searchParams.set("q", query);
-  url.searchParams.set(
-    "fields",
-    "key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject",
-  );
-  url.searchParams.set("limit", "10");
-
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) {
-      res.status(502).json({ error: "Open Library search is temporarily unavailable." });
-      return;
-    }
-    const result = (await response.json()) as {
-      docs?: Array<{
-        key?: string;
-        title?: string;
-        author_name?: string[];
-        first_publish_year?: number;
-        number_of_pages_median?: number;
-        cover_i?: number;
-        subject?: string[];
-      }>;
-    };
-    const catalog = (result.docs ?? []).map((item) => ({
-      key: item.key ?? "",
-      title: item.title ?? "Untitled",
-      author: item.author_name?.[0] ?? "Unknown author",
-      genre: item.subject?.[0] ?? null,
-      pages: item.number_of_pages_median ?? null,
-      coverUrl: item.cover_i
-        ? `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg`
-        : null,
-      publishedYear: item.first_publish_year ?? null,
-    }));
+    const catalog = await searchCatalog(query, { googleApiKey: process.env.GOOGLE_BOOKS_API_KEY });
     res.json(SearchCatalogResponse.parse(catalog));
   } catch (error) {
-    req.log.warn({ err: error }, "Open Library search failed");
-    res.status(502).json({ error: "Open Library search is temporarily unavailable." });
+    if (error instanceof CatalogSearchError) {
+      req.log.warn({ provider: error.provider, status: error.status }, "Catalog search failed");
+      res.status(error.status).json({ error: error.message });
+    } else {
+      req.log.warn("Catalog search returned an invalid response");
+      res.status(502).json({ error: "Catalog search is temporarily unavailable. Please try again or enter the book by hand." });
+    }
   }
 });
 
