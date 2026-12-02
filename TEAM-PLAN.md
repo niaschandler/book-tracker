@@ -13,7 +13,7 @@ Our goal is to make Book Tracker a convenient platform for readers to organize t
 | Jasonjia97 | Google Maps Places API (New) | As a reader, I want to find physical bookstores near my current location or a ZIP code so I can discover places to purchase books. | 5–7 |
 | niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve information to add them to my library, but the Open Library API I started with doesn't have everything and I really want cover art for ALL my books. | 2 |
 | Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
-| rogprado | TBD | TBD | TBD |
+| rogprado | Open-Meteo (Forecast + Geocoding) | As a reader, I want a book suggestion that fits today's weather where I am, so that a rainy afternoon gets a long, cozy read and a sunny one gets something short I can finish outside. | 3 |
 | daisuke | tbd | tbd | tbd |
 
 ## 3. APIs
@@ -82,6 +82,16 @@ If it disappeared tomorrow:	Books still save; covers show a placeholder
 - **Test:** Given an author's bio is already saved, when I add another book by them, then Wikipedia is not called again and no duplicate row is saved.
 - **Done when:** A book shows the author bio. Edge case: an author with no Wikipedia page shows "No author bio available" without crashing.
 
+### API 4: Open-Meteo — Weather-Matched Pick (rogprado)
+
+- **What it does:** On the "What shall I read?" page, the reader types a city. The Express backend turns the city into coordinates (Open-Meteo Geocoding API), fetches the current temperature and weather code (Open-Meteo Forecast API), and recommends a book from the reader's Want to Read shelf: cold, rainy, snowy, stormy or foggy weather → the longest book ("cozy"); warm and clear weather → the shortest ("light"); anything else → a random Want to Read book. The browser never calls Open-Meteo.
+- **Docs:** https://open-meteo.com/en/docs and https://open-meteo.com/en/docs/geocoding-api
+- **Key needed?** No · **Free limit:** non-commercial use, under 10,000 calls/day · **Cost at 1,000 users:** $0 (one pick ≈ 2 calls, so a few picks per user per day stays inside the free limit)
+- **Store vs. fetch fresh:** Weather is always fetched fresh (it changes hourly). Each pick is saved with the weather at that moment (city, °C, weather code, condition, mood, book) so the reader can see their recent weather picks.
+- **If it disappeared tomorrow:** The rest of the app is unaffected; the weather card shows "We couldn't check the weather right now" and the normal random picker still works.
+- **DB change:** New table `weather_picks` (see section 4).
+- **Test:** see section 5. **Done when:** see section 6.
+
 To be completed by the respective team members.
 
 ## 4. Database Changes
@@ -100,6 +110,22 @@ Create a new table named `favorite_bookstores`, following the app's existing Pos
 Add a uniqueness constraint on the combination of `user_id` and `google_place_id` to prevent duplicate favorites.
 
 The API-derived Google Place ID will be saved in the database and associated with the user. Store only the necessary identifiers rather than permanently caching Google's full place listing.
+
+### Weather-Matched Pick (rogprado)
+
+New table `weather_picks`:
+
+| Column | Type | Purpose |
+|---|---|---|
+| id | SERIAL primary key | Unique pick |
+| user_id | INTEGER, FK → users (cascade delete) | Whose pick it is |
+| book_id | INTEGER, FK → books (set null), nullable | The recommended book (null if the shelf was empty) |
+| city | TEXT | Place name Open-Meteo resolved |
+| temperature_c | REAL | Temperature at pick time |
+| weather_code | INTEGER | WMO weather code from Open-Meteo |
+| condition | TEXT | clear / cloudy / fog / rain / snow / storm |
+| mood | TEXT | cozy / light / any |
+| created_at | TIMESTAMPTZ default now() | When the pick was made |
 
 ### Other API Database Changes
 
@@ -135,6 +161,10 @@ Automated backend tests will mock external API responses to avoid consuming API 
 
 Given a book not found in Open Library, when user searches for that book, then Google Books supplies the information and cover art.
 
+### Weather-Matched Pick Test (rogprado)
+
+Given it is 8°C and raining in Berkeley, and my Want to Read shelf has *The Hobbit* (310 pages) and *Middlemarch* (880 pages), and I have already read a 1,200-page book, when I ask for a weather pick, then *Middlemarch* is recommended as a "cozy" long read and the book I've already read is never chosen. (The test hands our app Open-Meteo's answer directly and checks what the app decides.)
+
 ## 6. Done When
 
 ### Google Maps Bookstore Finder
@@ -168,6 +198,12 @@ Given a book not found in Open Library, when user searches for that book, then G
 
 Done when search function is operational and provides data and image that user desires.
 
+### Weather-Matched Pick (rogprado)
+
+**Main path:** A signed-in reader opens *What shall I read?*, types "Berkeley" and clicks **Pick for today's weather**. They see the temperature and condition, a one-line reason and a book from Want to Read. The pick appears under "Recent weather picks" and is still there after a refresh.
+
+**Edge case:** A city Open-Meteo can't find (e.g. "Xyzzyville") shows "We couldn't find that place" and nothing is saved. An empty Want to Read shelf shows the weather plus "Nothing is waiting on your Want to read shelf" without crashing.
+
 ---
 
 ## API Card — Google Maps Places API
@@ -196,5 +232,5 @@ Done when search function is operational and provides data and image that user d
 |---|---|---|---|---|---|---|
 | Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
 | App Owner | Open Library | TBD | TBD | TBD | TBD | TBD |
-| Teammate 3 | TBD | TBD | TBD | TBD | TBD | TBD |
+| rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
 | Teammate 4 | TBD | TBD | TBD | TBD | TBD | TBD |
