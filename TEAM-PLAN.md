@@ -265,6 +265,17 @@ Done when search function is operational and provides data and image that user d
 | Main risk | Google Cloud billing setup, location permission handling, and API usage limits |
 | Privacy | Ask permission before accessing browser location; avoid storing precise user coordinates unnecessarily |
 
+### API Card - NY Times Best Seller API
+| Field | Details |
+|---|---|
+| API and link to its docs | NYT Books API (Best Sellers lists), developer.nytimes.com/docs/books-product/1/overview |
+| What it gives us | This week's bestseller lists: title, author, rank, weeks on list, cover image, ISBN-10/13 |
+| Key needed? | Yes, free key from developer.nytimes.com; stored in Replit Secrets, server only |
+| Free limit | 500 requests/day, 5/minute; free for non-commercial use |
+| Cost at 1,000 users | $0. The server fetches each list at most once a day and serves the saved copy to every user |
+| What we store vs. fetch fresh | Store each day's list in `nyt_bestsellers`. When a book is added, link it to its entry and save ISBN, cover and author. Never re-fetch for saved books |
+| If it disappeared tomorrow | Books and existing NYT badges still work; the panel shows "Bestsellers unavailable right now" |
+
 ---
 
 ## Plan vs. Reality
