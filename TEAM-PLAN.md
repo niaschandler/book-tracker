@@ -292,7 +292,7 @@ Given Apple returns three audiobooks for "Project Hail Mary" (the English unabri
 
 | Member | Feature | Shipped / Changed / Cut | Estimated Hours | Actual Hours | Reviews Given | What Changed and Why |
 |---|---|---|---|---|---|---|
-| Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
+| Jasonjia97 | Nearby Bookstore Finder (Google Places) | Shipped | 2 | 5 | 2 | Delivered ZIP-code and geolocation searches, Google Places API integration, persistent PostgreSQL favorites, and working Google Maps Directions. Added automated tests (11 passed) and CI coverage. Additional work included resolving GitHub OAuth testing issues, merge conflicts, and a Directions URL bug discovered during manual testing. Feature PR #51 and follow-up fix PR were approved and merged. |
 | niaschandler | Google Books | TBD | 2 | TBD | TBD | TBD |
 | Summer-Momoko (Ray) | Wikipedia author bio | Shipped | 2 | 3 | 2 | Feature was quick; setup took longer: Replit blocked a locked dependency, dev GitHub sign-in needed its own OAuth app plus a cookie fix, and the CI file had to be added via GitHub web. |
 | rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
