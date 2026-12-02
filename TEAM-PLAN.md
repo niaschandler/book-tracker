@@ -2,9 +2,7 @@
 
 ## 1. Pitch
 
-We are enhancing our Book Tracker application by integrating external APIs that help users discover books, manage their reading lists, and find physical bookstores nearby.
-
-Our goal is to make Book Tracker a convenient platform for readers to organize their books and discover places to purchase new ones.
+We're adding five live data sources (Google Books, Wikipedia, Google Places, Open-Meteo, and NYT Best Sellers) to Reading Room so that readers get richer book details and new ways to discover their next read.
 
 ## 2. Who Builds What
 
@@ -180,29 +178,15 @@ To be completed by the team.
 
 ## 5. Tests
 
-### Google Maps API Tests
+### Google Maps API Test (Jasonjia97)
 
-**Test 1 — Successful location search**
+**Given** a signed-in reader selects a bookstore returned by Google Places,
 
-Given valid latitude and longitude coordinates, when the user clicks **Use My Location**, then the backend requests nearby bookstores from Google Places and returns correctly formatted bookstore results.
+**When** the reader saves it as a favorite,
 
-**Test 2 — ZIP-code search**
+**Then** the bookstore's Google Place ID is stored in PostgreSQL, associated with that reader, and remains available after refreshing the page without creating duplicate favorites.
 
-Given a valid five-digit ZIP code, when the user clicks **Search**, then the backend requests bookstores near the specified ZIP code and returns matching bookstore results.
-
-**Test 3 — Location denied or unavailable**
-
-Given that the browser cannot access the user's location, when the user attempts location search, then the application displays a helpful error and allows ZIP-code search instead.
-
-**Test 4 — Save a favorite**
-
-Given that a user selects a bookstore, when the user saves it to favorites, then its Google Place ID is stored in the database and remains available after reloading the page.
-
-**Test 5 — Empty results or API failure**
-
-Given that Google Places returns no bookstores or an error, when the request finishes, then the app displays an appropriate message without crashing.
-
-Automated backend tests will mock external API responses to avoid consuming API quota during CI.
+Automated tests will run in GitHub Actions CI. External Google Places API responses will be mocked where appropriate.
 
 ### Google Books Tests
 
@@ -282,12 +266,16 @@ Done when search function is operational and provides data and image that user d
 | What it provides | Nearby bookstore names, addresses, Place IDs, and Google Maps links |
 | API authentication | Google Maps API key |
 | Pricing | Usage-based; monthly free usage caps depend on the billing SKU and requested fields |
-| Cost at 1,000 users | To be calculated based on expected searches per user and current Google Maps pricing |
+| Cost at 1,000 users | $0/month assuming each of 1,000 users performs one bookstore search per month (1,000 total search requests), within the applicable monthly free usage allowance. Additional API requests or higher-priced fields may incur charges. |
 | Data persistence | Save selected Google Place IDs in the user's favorites |
 | Refresh strategy | Request current place details when needed, rather than storing full location data indefinitely |
 | Failure handling | Display an error or empty state without affecting users' saved books |
 | Main risk | Google Cloud billing setup, location permission handling, and API usage limits |
 | Privacy | Ask permission before accessing browser location; avoid storing precise user coordinates unnecessarily |
+| Key needed? | Yes — Google Maps API key stored securely in Replit Secrets and used only by the Express backend |
+| Free limit | 5,000 requests per month for each applicable Pro search SKU, subject to Google's current pricing |
+| If it disappeared tomorrow | The rest of Book Tracker continues working. Bookstore searches display an unavailable message. Saved Place IDs remain in the database, but live bookstore details cannot be refreshed. |
+
 
 ## API Card — NY Times Best Seller API
 
