@@ -37,6 +37,10 @@ I was annoyed that something as simple as a missing comma could cause multiple t
 Both failures come from the same TypeScript error; they’re two runs of the Bookstore checks. Dependency installation now passes, and the general Tests check passed. The generated catalog client contains duplicated function declarations, so I’ll remove the duplicates on the same branch and check the result. The two failures were duplicate runs of the same check. Both stopped because the generated catalog client had duplicated function declarations. I removed those duplicates.
 I am thankful for the ability of the agent to check itself because I would not have been able to figure this out on my own.
 
+Once the addition was complete, I opened another issue to add stronger tests. I want Open Library to be the default book search over Google Books so I had the agent add a test for that. I also added a test to prevent duplicate books from being added to the library. 
+
+I then needed to address not being able to see the app as a public website. I asked me agent what was wrong, and was told that a private repo can't host a public site on the free version of GitHub, so I made the repo public.
+
 ### Rog (@rogprado): Open-Meteo
 
 During the app the API itself was not a problem. It was actually pretty easy. The weather API was simple. It needed no keys and I didn't have any surprises.
