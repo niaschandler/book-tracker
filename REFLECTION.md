@@ -38,7 +38,16 @@ Both failures come from the same TypeScript error; they’re two runs of the Boo
 I am thankful for the ability of the agent to check itself because I would not have been able to figure this out on my own.
 
 ### Rog (@rogprado): Open-Meteo
-[Ro: same as above]
+
+During the app the API itself was not a problem. It was actually pretty easy. The weather API was simple. It needed no keys and I didn't have any surprises.
+
+I think what really surprised me and what was really hard was that I wanted to do other APIs. I spent a long time planning it and talking to Claude Code. However because I was not the owner of the repo, any APIs that needed keys were way harder to implement, especially because the owner was using Replit and I was using Claude Code. The interface was not really good for working together and Claude really pushed back on me.
+
+They were like, "This is going to be hard. It's going to be very difficult working together on this. You should go for a simpler API." I asked them back and forth to try to understand how to operationalize this and in the end I decided to go with the simpler API.
+
+From my prompt log ([prompts/weather-pick.md](https://github.com/niaschandler/book-tracker/blob/main/prompts/weather-pick.md), "Choosing the API"), the agent's warning was that "only Nia can add secret keys to the live Replit server, so a no-key API is safest." My reply was the prompt: "Weather app api? So we can make recommendations based on weather". The agent then picked Open-Meteo "because it needs no key: it works on the live server without Nia adding secrets, and there's nothing to leak into the browser."
+
+**Evidence:** the decision went into the plan in commit [b6a1c1f](https://github.com/niaschandler/book-tracker/commit/b6a1c1f) ("Add rogprado's Open-Meteo weather pick to TEAM-PLAN"), and the no-key feature shipped in [PR #64](https://github.com/niaschandler/book-tracker/pull/64): server-side calls only and no secrets to add on Replit.
 
 ### Daisuke (@dshimada98): Apple iTunes Search
 [Daisuke: same as above]
