@@ -292,8 +292,8 @@ Given Apple returns three audiobooks for "Project Hail Mary" (the English unabri
 
 | Member | Feature | Shipped / Changed / Cut | Estimated Hours | Actual Hours | Reviews Given | What Changed and Why |
 |---|---|---|---|---|---|---|
-| Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
+| Jasonjia97 | Nearby Bookstore Finder (Google Places) | Shipped | 2 | 5 | 2 | Delivered ZIP-code and geolocation searches, Google Places API integration, persistent PostgreSQL favorites, and working Google Maps Directions. Added automated tests (11 passed) and CI coverage. Additional work included resolving GitHub OAuth testing issues, merge conflicts, and a Directions URL bug discovered during manual testing. Feature PR #51 and follow-up fix PR were approved and merged. |
 | niaschandler | Google Books | TBD | 2 | TBD | TBD | TBD |
-| Summer-Momoko (Ray) | Wikipedia author bio | TBD | 2 | TBD | TBD | TBD |
-| rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
-| dshimada98 (Daisuke) | Audiobook check (Apple iTunes Search) | TBD | 4 | TBD | TBD | TBD |
+| Summer-Momoko (Ray) | Wikipedia author bio | Shipped | 2 | 3 | 2 | Feature was quick; setup took longer: Replit blocked a locked dependency, dev GitHub sign-in needed its own OAuth app plus a cookie fix, and the CI file had to be added via GitHub web. |
+| rogprado | Weather-matched pick (Open-Meteo) | Shipped | 3 | 6 | 2 (#62 Nia, #69 Daisuke) | The feature itself matched the plan (server-side Open-Meteo, `weather_picks` table, one test). The extra time went to the team workflow: rebasing #64 over three teammates' merges (#50, #51, #69) and resolving the conflicts, combining everyone's tests into one CI command, fixing a missing `}` on main that broke the typecheck/Replit build, and turning my #69 review into fix PR #70. |
+| dshimada98 (Daisuke) | Audiobook check (Apple iTunes Search) | Changed | 4 | 4 | 2 | Planned NYT Bestseller Picks, but NYT rejected new developer sign-ups and the Gutendex backup was down, so I switched to Apple's iTunes Search API (no key). Apple returns same-title foreign and abridged editions, so matching became the real work. Extra time went to merging behind three teammates' PRs: a merge on GitHub corrupted a generated API client, fixed by regenerating with codegen and adding my test to the shared CI script (c9744e8). |
