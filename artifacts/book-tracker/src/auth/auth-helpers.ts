@@ -1,6 +1,11 @@
 export const TOKEN_KEY = 'marginalia.session';
 export const VERIFIER_KEY = 'marginalia.login-verifier';
 
+/** Preview gateway access may need cookies; production app auth stays bearer-only. */
+export function authCredentials(development: boolean, apiOrigin: string, frontendOrigin: string): RequestCredentials {
+  return development && (!apiOrigin || apiOrigin === frontendOrigin) ? 'same-origin' : 'omit';
+}
+
 export function base64Url(bytes: Uint8Array): string {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);

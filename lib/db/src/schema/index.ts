@@ -1,5 +1,6 @@
 export * from "./users";
 export * from "./authors";
+export * from "./author-bios";
 export * from "./genres";
 export * from "./books";
 export * from "./book-authors";

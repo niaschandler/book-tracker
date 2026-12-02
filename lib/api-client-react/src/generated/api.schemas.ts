@@ -5,6 +5,25 @@
  * Book Tracker API
  * OpenAPI spec version: 0.1.0
  */
+export type AuthorBioStatus = typeof AuthorBioStatus[keyof typeof AuthorBioStatus];
+
+
+export const AuthorBioStatus = {
+  found: 'found',
+  not_found: 'not_found',
+} as const;
+
+export interface AuthorBio {
+  author: string;
+  authorKey: string;
+  /** @nullable */
+  summary: string | null;
+  /** @nullable */
+  wikiUrl: string | null;
+  status: AuthorBioStatus;
+  fetchedAt: string;
+}
+
 export interface AuthReader {
   id: string;
   /** @nullable */
@@ -340,12 +359,12 @@ export interface CurrentUserResponse {
 }
 
 export type ListBooksParams = {
-search?: string;
-status?: BookStatus;
-genre?: string;
-starredOnly?: boolean;
-isOwned?: boolean;
-sort?: ListBooksSort;
+  search?: string;
+  status?: BookStatus;
+  genre?: string;
+  starredOnly?: boolean;
+  isOwned?: boolean;
+  sort?: ListBooksSort;
 };
 
 export type ListBooksSort = typeof ListBooksSort[keyof typeof ListBooksSort];
@@ -359,22 +378,16 @@ export const ListBooksSort = {
 } as const;
 
 export type PickNextBookParams = {
-genre?: string;
-/**
- * Exclude this genre to explore a different part of your want-to-read list
- */
-excludeGenre?: string;
-/**
- * @minimum 1
- */
-maxPages?: number;
-moodTag?: string;
+  genre?: string;
+  /** Exclude this genre to explore a different part of your want-to-read list */
+  excludeGenre?: string;
+  /** @minimum 1 */
+  maxPages?: number;
+  moodTag?: string;
 };
 
 export type SearchCatalogParams = {
-/**
- * @minLength 2
- */
-q: string;
+  /** @minLength 2 */
+  q: string;
 };
 

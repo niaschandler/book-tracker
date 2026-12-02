@@ -254,6 +254,28 @@ paths:
       responses:
         "204": { description: Deleted }
         "404": { description: Book not found }
+  /books/{id}/author-bios:
+    get:
+      operationId: getBookAuthorBios
+      tags: [books]
+      summary: Cached Wikipedia biographies for the authors of a private library book
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: One biography result per author, including cached missing pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AuthorBio" }
+        "400": { description: Invalid book ID }
+        "401": { description: Sign in required }
+        "404": { description: Book not found in the current reader's library }
+        "503": { description: Biographies temporarily unavailable; retry later }
   /books/{id}/star:
     put:
       operationId: setBookStar
@@ -307,6 +329,16 @@ paths:
                 items: { $ref: "#/components/schemas/CatalogBook" }
 components:
   schemas:
+    AuthorBio:
+      type: object
+      required: [author, authorKey, summary, wikiUrl, status, fetchedAt]
+      properties:
+        author: { type: string }
+        authorKey: { type: string }
+        summary: { type: [string, "null"] }
+        wikiUrl: { type: [string, "null"] }
+        status: { type: string, enum: [found, not_found] }
+        fetchedAt: { type: string, format: date-time }
     AuthReader:
       type: object
       required: [id, username, email]

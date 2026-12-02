@@ -7,8 +7,6 @@
  */
 
 export type SearchCatalogParams = {
-/**
- * @minLength 2
- */
-q: string;
+  /** @minLength 2 */
+  q: string;
 };
