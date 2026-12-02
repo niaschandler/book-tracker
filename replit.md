@@ -4,13 +4,25 @@ A personal reading library for tracking books read, owned, and wanted, with priv
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
-- `pnpm --filter @workspace/book-tracker run dev` — run the web app
+- `pnpm install --frozen-lockfile` — install the existing workspace dependencies (Node.js 24)
+- Start/restart `artifacts/api-server: API Server` — run the API server (port 8080)
+- Start/restart `artifacts/book-tracker: web` — run the web app (port 24596)
+- Use these managed Replit workflows: they supply `PORT` and `BASE_PATH` and route `/api` to the API.
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required backend environment: `DATABASE_URL`, `GITHUB_OAUTH_CLIENT_ID`, and `GITHUB_OAUTH_CLIENT_SECRET`. Production also needs `AUTH_PUBLIC_ORIGIN` and `FRONTEND_URLS`; see `docs/github-oauth.md`.
+- Required backend environment: `DATABASE_URL`. GitHub login additionally needs `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`. Production also needs `AUTH_PUBLIC_ORIGIN` and `FRONTEND_URLS`; see `docs/github-oauth.md`.
+
+### Development setup and login
+
+- The workspace PostgreSQL connection is supplied as `DATABASE_URL`. For a fresh development database, run `pnpm --filter @workspace/db run push`; do not run the legacy migration on the normalized schema.
+- The web and API start without GitHub OAuth credentials. To sign in, register a separate development GitHub OAuth app with homepage `https://<workspace-preview-domain>/` and callback `https://<workspace-preview-domain>/api/callback`.
+- Add `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` through Replit Secrets, not source files or `VITE_*` variables. Do not replace Nia's production OAuth settings.
+- In development, `AUTH_PUBLIC_ORIGIN` defaults to `https://$REPLIT_DEV_DOMAIN` and `FRONTEND_URLS` defaults to that origin with a trailing `/`. Neither needs an override for the normal workspace preview. No `SESSION_SECRET` is used by the current GitHub session implementation.
+- Without credentials, the landing/sign-in pages and `/api/healthz` are available, but private library endpoints require a session and return 401. There is no built-in anonymous library or development-login toggle.
+- Existing server-side tests can use synthetic sessions without real GitHub credentials, for example `pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/lib/github-oauth.integration.test.ts`. The OAuth integration test mocks GitHub and cleans up its own database fixtures; it is not an interactive sign-in bypass.
+- Dependency setup uses a Vite 7 patch update, updated Orval, and a narrowly scoped compatible `cross-spawn` override because the imported locked versions were blocked by the package firewall. Keep firewall protections enabled.
 
 ## Stack
 
@@ -32,7 +44,7 @@ A personal reading library for tracking books read, owned, and wanted, with priv
 
 ## Architecture decisions
 
-- Clerk manages credentials and sessions; the local `users` row maps a Clerk account ID to app-owned records.
+- GitHub OAuth verifies identity; opaque app sessions are stored hashed in PostgreSQL. The legacy `clerk_user_id` column name is retained for compatibility, not a dependency on Clerk login.
 - Library access starts from the current user's reading log, with one record per user/book. Reading status and ownership are independent.
 - Book metadata is separate from private reading data; shared metadata uses copy-on-write so one reader's edits cannot change another reader's library.
 - Stars reference the user's reading-log pair and cascade when that private record is removed.
