@@ -30,6 +30,7 @@ import type {
   Book,
   BookDetail,
   BookInput,
+  BookSaveError,
   BookUpdate,
   Bookstore,
   BookstoreFavoriteInput,
@@ -873,7 +874,7 @@ export const createBook = async (bookInput: BookInput, options?: Parameters<type
 
 export const getCreateBookMutationKey = () => ['createBook'] as const;
 
-export const getCreateBookMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateBookMutationOptions = <TError = ErrorType<BookSaveError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBook>>, TError,CreateBookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createBook>>, TError,CreateBookMutationVariables, TContext> => {
 
@@ -902,11 +903,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateBookMutationResult = NonNullable<Awaited<ReturnType<typeof createBook>>>
     export type CreateBookMutationBody = BodyType<BookInput>
-    export type CreateBookMutationError = ErrorType<unknown>
+    export type CreateBookMutationError = ErrorType<BookSaveError>
     export type CreateBookMutationVariables = {data: BodyType<BookInput>}
 
     /** @summary Add a book to the signed-in user's library */
-export const useCreateBook = <TError = ErrorType<unknown>,
+export const useCreateBook = <TError = ErrorType<BookSaveError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBook>>, TError,CreateBookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createBook>>,

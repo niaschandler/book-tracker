@@ -47,17 +47,29 @@ test("Given a book not found in Open Library, Google Books supplies information 
 });
 
 test("Open Library matches never call Google Books and do not require a Google key", async () => {
-  let calls = 0;
-  const fetcher: typeof fetch = async input => {
-    calls++;
-    assert.equal(new URL(String(input)).hostname, "openlibrary.org");
-    return json({ docs: [{ key: "/works/OL1W", title: "Found Here", author_name: ["Writer"], cover_i: 123 }] });
-  };
-  const [book] = await searchCatalog("Found Here", { fetcher });
-  assert.equal(calls, 1);
-  assert.equal(book.source, "open_library");
-  assert.equal(book.openLibraryId, "/works/OL1W");
-  assert.equal(book.coverUrl, "https://covers.openlibrary.org/b/id/123-M.jpg");
+  // Test both configurations: a missing key alone would not prove that Google
+  // stays unused when the backup provider is fully configured.
+  for (const googleApiKey of [undefined, "fake-configured-google-key"]) {
+    const calls: URL[] = [];
+    const fetcher: typeof fetch = async input => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      calls.push(url);
+      assert.equal(url.hostname, "openlibrary.org", "Google Books must not be searched");
+      assert.equal(url.pathname, "/search.json");
+      assert.equal(url.searchParams.get("q"), "Dune");
+      return json({ docs: [{
+        key: "/works/OL893415W", title: "Dune", author_name: ["Frank Herbert"], cover_i: 123,
+      }] });
+    };
+    const result = await searchCatalog("Dune", { fetcher, googleApiKey });
+    assert.deepEqual(calls.map(url => url.hostname), ["openlibrary.org"]);
+    assert.equal(result.length, 1);
+    assert.equal(result[0].title, "Dune");
+    assert.equal(result[0].author, "Frank Herbert");
+    assert.equal(result[0].source, "open_library");
+    assert.equal(result[0].openLibraryId, "/works/OL893415W");
+    assert.equal(result[0].coverUrl, "https://covers.openlibrary.org/b/id/123-M.jpg");
+  }
 });
 
 test("missing Google key reports configuration instead of pretending no book exists", async () => {

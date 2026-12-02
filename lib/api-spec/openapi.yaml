@@ -145,6 +145,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Book" }
+        "409":
+          description: This book or edition is already in the signed-in reader's library
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookSaveError" }
   /books/import/preview:
     post:
       operationId: previewLibraryImport
@@ -694,6 +699,11 @@ components:
           anyOf:
             - { $ref: "#/components/schemas/Book" }
             - { type: "null" }
+    BookSaveError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
     CatalogError:
       type: object
       required: [error]

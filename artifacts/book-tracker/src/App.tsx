@@ -24,7 +24,7 @@ import { ExportLibraryButton } from '@/components/ExportLibraryButton';
 import { ImportLibraryButton } from '@/components/ImportLibraryButton';
 import { AuthorBios } from '@/components/AuthorBios';
 import { refreshLibrary } from '@/lib/library-cache';
-import { requiredBookErrors } from '@/lib/book-form-validation';
+import { bookSaveError, requiredBookErrors } from '@/lib/book-form-validation';
 import { catalogFormValues } from '@/lib/catalog-selection';
 import { namedGenreCount } from '@/lib/dashboard-chart';
 import { bookshelfGroups, shelfStats } from '@/lib/bookshelf';
@@ -258,7 +258,7 @@ function BookDialog({ open, onClose, initial, onSaved }: { open: boolean; onClos
       <label className="sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold">Cover image URL <span className="font-normal text-[#849083]">optional</span></span><input type="url" value={coverUrl} onChange={e=>setCoverUrl(e.target.value)} className="form-input" placeholder="https://…"/></label>
       <label className="sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold">Book description</span><textarea maxLength={10000} rows={2} value={description} onChange={e=>setDescription(e.target.value)} className="form-input resize-y" placeholder="About this book"/></label>
       <label className="sm:col-span-2"><span className="mb-1.5 block text-xs font-semibold">Notes to your future self</span><textarea maxLength={10000} rows={3} value={notes} onChange={e=>setNotes(e.target.value)} className="form-input resize-y" placeholder="What would you like to remember?"/></label>
-      {(create.isError||update.isError)&&<p className="sm:col-span-2 text-xs text-[#a7453c]">Could not save this book. Please check the details and try again.</p>}
+      {(create.isError||update.isError)&&<p role="alert" data-testid="error-save-book" className="sm:col-span-2 text-xs text-[#a7453c]">{bookSaveError(initial?update.error:create.error)}</p>}
       <div className="mt-1 flex justify-end gap-2 sm:col-span-2"><button type="button" onClick={close} className="rounded-full px-5 py-2.5 text-xs font-semibold text-[#6b7a6e]">Cancel</button><button disabled={pending} className="rounded-full bg-[#2d5a3d] px-6 py-2.5 text-xs font-semibold text-[#f8f0de] disabled:opacity-50">{pending?'Saving…':initial?'Save changes':'Add to library'}</button></div>
     </fieldset></form>
   </div></div>;
