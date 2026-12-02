@@ -29,6 +29,18 @@ test("matching normalizes editions and subtitles, filters authors, and breaks ti
     { ...base, collectionId: 2, releaseDate: "2021-01-01" },
     { ...base, collectionId: 3, collectionName: "Project Hail Mary", releaseDate: "2020-01-01" },
   ] }, "Project Hail Mary", "Andy Weir")?.collectionId, 2);
+  // Live iTunes shapes: a same-surname prequel must not beat the real book, and abridged loses to full.
+  assert.equal(matchAudiobook({ results: [
+    { collectionId: 10, collectionName: "Dune: The Butlerian Jihad", artistName: "Brian Herbert & Kevin J. Anderson", releaseDate: "2002-01-01" },
+    { collectionId: 11, collectionName: "Dune", artistName: "Frank Herbert", releaseDate: "2007-01-01" },
+  ] }, "Dune", "Frank Herbert")?.collectionId, 11);
+  assert.equal(matchAudiobook({ results: [
+    { collectionId: 20, collectionName: "The Hobbit (Abridged)", artistName: "J. R. R. Tolkien", releaseDate: "2001-01-01" },
+    { collectionId: 21, collectionName: "The Hobbit", artistName: "J. R. R. Tolkien", releaseDate: "2012-01-01" },
+  ] }, "The Hobbit", "J.R.R. Tolkien")?.collectionId, 21);
+  assert.equal(matchAudiobook({ results: [
+    { collectionId: 30, collectionName: "Why We Can't Wait", artistName: "Martin Luther King" },
+  ] }, "Why We Can't Wait", "Martin Luther King Jr.")?.collectionId, 30);
   assert.throws(() => matchAudiobook({ error: "unavailable" }, "Project Hail Mary", "Andy Weir"));
 });
 
