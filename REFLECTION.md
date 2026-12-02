@@ -50,7 +50,24 @@ From my prompt log ([prompts/weather-pick.md](https://github.com/niaschandler/bo
 **Evidence:** the decision went into the plan in commit [b6a1c1f](https://github.com/niaschandler/book-tracker/commit/b6a1c1f) ("Add rogprado's Open-Meteo weather pick to TEAM-PLAN"), and the no-key feature shipped in [PR #64](https://github.com/niaschandler/book-tracker/pull/64): server-side calls only and no secrets to add on Replit.
 
 ### Daisuke (@dshimada98): Apple iTunes Search
-[Daisuke: same as above]
+
+My feature changed APIs twice before I wrote any code: NYT's developer portal rejected my sign-up, and my backup, Gutendex, was down that night. I landed on Apple's iTunes Search API, which needs no key.
+
+The surprise came the first time I tried it in my browser. Searching "Project Hail Mary" returned three audiobooks, not one: the English unabridged edition ($25.99), a Spanish edition, and an Italian edition with exactly the same title and author as the English one. The API is a search, and it didn't serve as a matcher. Matching on title and author alone could have sent a reader to the Italian audiobook.
+
+I saved that real response as a test fixture and gave the agent an explicit rule:
+
+> "Keep only results whose cleaned collectionName equals the book's cleaned title AND whose artistName contains the author's last name. Prefer results whose original collectionName contains 'Unabridged'. If several remain, pick the earliest releaseDate."
+
+The agent confirmed how the rule handles that exact case:
+
+> "Both English and Italian 'Project Hail Mary' match the title and Andy Weir. The English edition wins because it includes 'Unabridged.' The Spanish title differs, so it is excluded."
+
+The test hands the app that saved response and checks that exactly one row is saved, for the English unabridged edition. It never calls Apple. One gap remains: an author stored in another script, like Лев Толстой, doesn't match Apple's "Leo Tolstoy," so the app shows "No audiobook found."
+
+All in all, my takeaway was that an API answers the question you asked, not the one you meant. Test with the messiest real response you can find.
+
+Evidence: matching added in commit [0ab2ff0](https://github.com/niaschandler/book-tracker/commit/0ab2ff0), shipped in [PR #69](https://github.com/niaschandler/book-tracker/pull/69); prompts in `prompts/audiobooks.md`.
 
 ## 2. Someone else's code (written together)
 
