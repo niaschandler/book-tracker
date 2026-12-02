@@ -31,7 +31,11 @@ This experience taught me that AI-generated code still requires human oversight,
 **Evidence:** [Google Maps Bookstore Finder PR #51](https://github.com/niaschandler/book-tracker/pull/51) — implemented, approved, merged, and documented with screenshots.
 
 ### Nia (@niaschandler): Google Books
-[Nia: same as above]
+I was most frustrated when I went to merge my PR adding this API and all the tests failed. I asked my agent to review and got the following:
+I'll inspect the GitHub PR and its failing check logs, then compare the failures with the Google Books changes in the workspace. I inspected https://github.com/niaschandler/book-tracker/pull/62 and its failing Tests run and Bookstore tests run. Both stop at pnpm install --frozen-lockfile, before running any tests. GitHub reports ERR_PNPM_JSON_PARSE in artifacts/api-server/package.json: the new test:catalog script is missing a comma before the existing test:audiobooks entry. Adding that comma should let installation continue; it is not a failing Google Books assertion. I’ll add only the missing comma to artifacts/api-server/package.json on the PR branch.
+I was annoyed that something as simple as a missing comma could cause multiple tests to fail, but I do understand that that is how programming languages work. The syntax has to be exactly what the computer is expecting for it to work. After making that change, only one test was resolved, so I had to ask the Agent what else was wrong:
+Both failures come from the same TypeScript error; they’re two runs of the Bookstore checks. Dependency installation now passes, and the general Tests check passed. The generated catalog client contains duplicated function declarations, so I’ll remove the duplicates on the same branch and check the result. The two failures were duplicate runs of the same check. Both stopped because the generated catalog client had duplicated function declarations. I removed those duplicates.
+I am thankful for the ability of the agent to check itself because I would not have been able to figure this out on my own.
 
 ### Rog (@rogprado): Open-Meteo
 [Ro: same as above]
