@@ -48,6 +48,8 @@ export interface BookstoreFavoriteInput {
 export interface BookstoreFavoriteStatus {
   placeId: string;
   saved: boolean;
+}
+
 export type AuthorBioStatus = typeof AuthorBioStatus[keyof typeof AuthorBioStatus];
 
 

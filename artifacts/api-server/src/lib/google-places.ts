@@ -37,19 +37,23 @@ export class PlacesNotConfiguredError extends Error {
   }
 }
 
-export function googleMapsPlaceUrl(placeId: string): string {
-  return `https://www.google.com/maps/search/?api=1&query_place_id=${encodeURIComponent(placeId)}`;
+export function googleMapsDirectionsUrl(destination: string, placeId?: string): string {
+  const params = new URLSearchParams({ api: "1", destination: destination.trim() });
+  if (placeId?.trim()) params.set("destination_place_id", placeId);
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
 function normalizePlace(place: GooglePlace | null | undefined): BookstorePlace | null {
   if (typeof place?.id !== "string" || !place.id.trim()) return null;
   const name = typeof place.displayName?.text === "string" ? place.displayName.text.trim() : "";
   const address = typeof place.formattedAddress === "string" ? place.formattedAddress.trim() : "";
+  const displayName = name || "Bookstore";
+  const destination = address ? `${displayName}, ${address}` : displayName;
   return {
     placeId: place.id,
-    name: name || "Bookstore",
+    name: displayName,
     address,
-    mapsUrl: googleMapsPlaceUrl(place.id),
+    mapsUrl: googleMapsDirectionsUrl(destination, place.id),
   };
 }
 

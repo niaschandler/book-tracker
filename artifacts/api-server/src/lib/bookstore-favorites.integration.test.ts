@@ -35,7 +35,7 @@ test("bookstore search and favorites require sign-in and remain private per read
     placeId: "ChIJ-fixture-bookstore",
     name: "Fixture Books",
     address: "7 Test Street",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query_place_id=ChIJ-fixture-bookstore",
+    mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=Fixture+Books%2C+7+Test+Street&destination_place_id=ChIJ-fixture-bookstore",
   };
   let zipSearchCount = 0;
   let shouldFailSearch = false;
