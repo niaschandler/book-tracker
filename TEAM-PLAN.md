@@ -66,12 +66,12 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 - Genres/subjects
 - Page counts
 
-What it gives us: a secondary source for book data
-Key needed?	No
-Free limit:	No
-Cost at 1,000 users:	$0
-What we store vs. fetch fresh:	Store cover URL and page count when the book is added; never re-fetch
-If it disappeared tomorrow:	Books still save; covers show a placeholder
+- **What it gives us:** a secondary source for book data
+- **Key needed?** No
+- **Free limit:** No
+- **Cost at 1,000 users:** $0
+- **What we store vs. fetch fresh:** Store cover URL and page count when the book is added; never re-fetch
+- **If it disappeared tomorrow:** Books still save; covers show a placeholder
 
 ### API 3: Wikipedia REST API — Author Bio (Summer-Momoko)
 
@@ -94,13 +94,11 @@ If it disappeared tomorrow:	Books still save; covers show a placeholder
 
 ### API 5: NY Times Best Seller
 - **What it does:** Shows a "NYT Bestseller Picks" panel with this week's bestsellers. "Add to Want to Read" reuses the matching catalog book if one exists (or creates it) and adds it to the reader's list with a "NYT #3 · 12 weeks" badge.
-- **Docs:** [https://developer.nytimes.com/docs/books-product/1/overview · Key: Free key (500 calls/day, 5/min), stored in server secrets · Cost at 1,000 users: $0](https://developer.nytimes.com/docs/books-product/1/overview · Key: Free key (500 calls/day, 5/min), stored in Replit Secrets and only used on the server · Cost at 1,000 users: $0)
-- **Store vs fetch:** The server fetches each list at most once per day into nyt_bestsellers, and every user is served from that table. Adding a book links its catalog row to that entry, and a new book also saves its ISBN, cover and author. Saved books are never re-fetched. If it disappeared: Books and badges still work; the panel shows "Bestsellers unavailable right now".
+- **Docs:** https://developer.nytimes.com/docs/books-product/1/overview · **Key:** Free key (500 calls/day, 5/min), stored in Replit Secrets and only used on the server · **Cost at 1,000 users:** $0
+- **Store vs fetch:** The server fetches each list at most once per day into `nyt_bestsellers`, and every user is served from that table. Adding a book links its catalog row to that entry, and a new book also saves its ISBN, cover and author. Saved books are never re-fetched. **If it disappeared:** Books and badges still work; the panel shows "Bestsellers unavailable right now".
 - **DB change:** see section 4
 - **Test:** Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
 - **Done when:** Adding a book from the panel puts it in Want to Read with its NYT badge. Edge case: a book already in the catalog from an Open Library search (saved with a different ISBN format) is reused, not duplicated.
-
-To be completed by the respective team members.
 
 ## 4. Database Changes
 
@@ -135,7 +133,21 @@ New table `weather_picks`:
 | mood | TEXT | cozy / light / any |
 | created_at | TIMESTAMPTZ default now() | When the pick was made |
 
+### Wikipedia Author Bio (Summer-Momoko)
+
+New table `author_bios` (from Ray's API card):
+
+| Column | Type |
+|---|---|
+| id | SERIAL |
+| author_key | TEXT, unique |
+| summary | TEXT |
+| wiki_url | TEXT |
+| status | TEXT |
+| fetched_at | TIMESTAMP |
+
 ### NY Times Best Seller
+
 New table `nyt_bestsellers`:
 
 | Column | Type | Purpose |
@@ -200,7 +212,12 @@ Given a book not found in Open Library, when user searches for that book, then G
 
 Given it is 8°C and raining in Berkeley, and my Want to Read shelf has *The Hobbit* (310 pages) and *Middlemarch* (880 pages), and I have already read a 1,200-page book, when I ask for a weather pick, then *Middlemarch* is recommended as a "cozy" long read and the book I've already read is never chosen. (The test hands our app Open-Meteo's answer directly and checks what the app decides.)
 
+### Wikipedia Author Bio Test (Summer-Momoko)
+
+Given an author's bio is already saved, when I add another book by them, then Wikipedia is not called again and no duplicate row is saved.
+
 ### NY Times Best Seller
+
 Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
 
 ## 6. Done When
@@ -242,9 +259,16 @@ Done when search function is operational and provides data and image that user d
 
 **Edge case:** A city Open-Meteo can't find (e.g. "Xyzzyville") shows "We couldn't find that place" and nothing is saved. An empty Want to Read shelf shows the weather plus "Nothing is waiting on your Want to read shelf" without crashing.
 
+### Wikipedia Author Bio (Summer-Momoko)
+
+**Main path:** A book shows the author bio.
+
+**Edge case:** An author with no Wikipedia page shows "No author bio available" without crashing.
+
 ### NY Times Best Seller
 
 **Main path:** open the Bestseller Picks panel, add a book, and it appears in Want to Read with its NYT badge.
+
 **Edge case:** if the NYT API is down or over its limit, the panel shows a friendly message and the rest of the app works normally.
 
 ---
@@ -265,10 +289,11 @@ Done when search function is operational and provides data and image that user d
 | Main risk | Google Cloud billing setup, location permission handling, and API usage limits |
 | Privacy | Ask permission before accessing browser location; avoid storing precise user coordinates unnecessarily |
 
-### API Card - NY Times Best Seller API
+## API Card — NY Times Best Seller API
+
 | Field | Details |
 |---|---|
-| API and link to its docs | NYT Books API (Best Sellers lists), developer.nytimes.com/docs/books-product/1/overview |
+| API and link to its docs | NYT Books API (Best Sellers lists), https://developer.nytimes.com/docs/books-product/1/overview |
 | What it gives us | This week's bestseller lists: title, author, rank, weeks on list, cover image, ISBN-10/13 |
 | Key needed? | Yes, free key from developer.nytimes.com; stored in Replit Secrets, server only |
 | Free limit | 500 requests/day, 5/minute; free for non-commercial use |
@@ -285,6 +310,7 @@ Done when search function is operational and provides data and image that user d
 | Member | Feature | Shipped / Changed / Cut | Estimated Hours | Actual Hours | Reviews Given | What Changed and Why |
 |---|---|---|---|---|---|---|
 | Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
-| App Owner | Open Library | TBD | TBD | TBD | TBD | TBD |
+| niaschandler | Google Books | TBD | 2 | TBD | TBD | TBD |
+| Summer-Momoko (Ray) | Wikipedia author bio | TBD | 2 | TBD | TBD | TBD |
 | rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
-| dshimada | NY Times Best Seller | TBD | TBD | TBD | TBD | TBD |
+| dshimada98 (Daisuke) | NY Times Best Seller | TBD | 5 | TBD | TBD | TBD |
