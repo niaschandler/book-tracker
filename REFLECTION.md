@@ -77,16 +77,18 @@ Evidence: matching added in commit [0ab2ff0](https://github.com/niaschandler/boo
 
 ### The reviews that mattered
 
-**Review 1: Open Library was already in the app** ([link to Ray's review comment on #45])
-In Jason's first TEAM-PLAN draft (#45), the app owner's feature was "Open Library API". Ray's review pointed out that the app already uses Open Library, so it wouldn't count as a new API feature. Nia then revised the plan to use the Google Books API (commit "Revise TEAM-PLAN with new API assignments"). Without this comment, we would have shipped one "new" feature that was really existing code.
+**Review 1: Open Library was already in the app** ([Ray's review on #45](https://github.com/niaschandler/book-tracker/pull/45#pullrequestreview-6140431623))
+In Jason's first TEAM-PLAN draft (#45), the app owner's feature was "Open Library API". Ray's review pointed out that the app already uses Open Library, so it wouldn't count as a new API feature. Nia then revised the plan to use the Google Books API (commit [217c593](https://github.com/niaschandler/book-tracker/commit/217c593), "Revise TEAM-PLAN with new API assignments"). Without this comment, we would have shipped one "new" feature that was really existing code.
 
-**Review 2: [TBD, e.g. Ro's review on #62]** ([link])
-[What the comment caught, what changed, and what would have shipped without it.]
+**Review 2: The audiobook matcher picked the wrong book** ([Rog's review on #69](https://github.com/niaschandler/book-tracker/pull/69#pullrequestreview-6157896419), fixed in [#70](https://github.com/niaschandler/book-tracker/pull/70))
+Rog tested Daisuke's matcher against live iTunes data: *Dune* by Frank Herbert matched "Dune: The Butlerian Jihad" by Brian Herbert, because only the surname was checked, and *The Hobbit* matched the abridged edition. #70 ranks the full author name and unabridged editions first, and adds both cases to Daisuke's test. Results are cached forever, so without this review the wrong *Dune* would have stayed on that page permanently, possibly during the demo.
 
 ### The hard part
 
 Building in an app most of us didn't write meant the environment was harder than the feature. When Ray imported the repo into his own Replit, the locked Vite version was blocked by Replit's package firewall, GitHub sign-in failed in the dev preview because of a cookie issue in the auth exchange, and Replit's GitHub token couldn't push the CI workflow file. His feature PR (#50) touches 33 files, but most of that is setup and a dev-only auth fix, not the Wikipedia feature itself. That made it harder to review, so he called out each non-feature change in the description.
 
-The codebase also has strong conventions: an OpenAPI contract in `lib/api-spec/openapi.yaml` with generated clients, Drizzle schemas, and a strict auth flow (PKCE, single-use sign-in links). Each new feature had to follow those patterns instead of taking a shortcut. [Add: merge conflicts anyone hit.]
+The codebase also has strong conventions: an OpenAPI contract in `lib/api-spec/openapi.yaml` with generated clients, Drizzle schemas, and a strict auth flow (PKCE, single-use sign-in links). Each new feature had to follow those patterns instead of taking a shortcut.
+
+Merging was the other hard part. Four feature PRs landed within an hour, all editing the same shared files, so Rog's [#64](https://github.com/niaschandler/book-tracker/pull/64) was rebased three times (after #50, #51 and #69), with conflicts in the root `"test"` script, `routes/index.ts`, `App.tsx` and `schema/index.ts`. Each was resolved by keeping both sides, and the `"test"` script now runs everyone's tests together. One merge also broke main silently: #51 dropped a `}` in a generated API file. CI stayed green because tests skip the typecheck, but the Replit build runs it, so the next deploy would have failed until #69 regenerated the file.
 
 **Owner's view (Nia):** [Nia: what was hardest about watching others change your app?]
