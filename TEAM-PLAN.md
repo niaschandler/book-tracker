@@ -294,6 +294,6 @@ Given Apple returns three audiobooks for "Project Hail Mary" (the English unabri
 |---|---|---|---|---|---|---|
 | Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
 | niaschandler | Google Books | TBD | 2 | TBD | TBD | TBD |
-| Summer-Momoko (Ray) | Wikipedia author bio | TBD | 2 | TBD | TBD | TBD |
+| Summer-Momoko (Ray) | Wikipedia author bio | Shipped | 2 | 3 | 2 | Feature was quick; setup took longer: Replit blocked a locked dependency, dev GitHub sign-in needed its own OAuth app plus a cookie fix, and the CI file had to be added via GitHub web. |
 | rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
 | dshimada98 (Daisuke) | Audiobook check (Apple iTunes Search) | TBD | 4 | TBD | TBD | TBD |
