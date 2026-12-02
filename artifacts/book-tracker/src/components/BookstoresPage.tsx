@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import {
   getListBookstoreFavoritesQueryKey,
   useListBookstoreFavorites,
@@ -17,12 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { bookstoreLocationError, validateBookstoreZip } from '@/lib/bookstore-search';
 
-const zipSchema = z.object({
-  zip: z.string().refine((value) => validateBookstoreZip(value) === null, {
-    message: 'Enter a valid five-digit ZIP code.',
-  }),
-});
-type ZipFormValues = z.infer<typeof zipSchema>;
+type ZipFormValues = { zip: string };
 
 function GoogleMapsAttribution() {
   return <img
@@ -42,7 +35,6 @@ export function BookstoresPage() {
   const [locationMessage, setLocationMessage] = useState('');
   const [searchLabel, setSearchLabel] = useState('');
   const zipForm = useForm<ZipFormValues>({
-    resolver: zodResolver(zipSchema),
     defaultValues: { zip: '' },
     mode: 'onChange',
   });
@@ -159,7 +151,7 @@ export function BookstoresPage() {
           </div>
           <Form {...zipForm}>
             <form onSubmit={zipForm.handleSubmit(submitZip)} className="flex flex-col gap-2 sm:flex-row lg:col-start-2" noValidate>
-              <FormField control={zipForm.control} name="zip" render={({ field }) => (
+              <FormField control={zipForm.control} name="zip" rules={{ validate: (value) => validateBookstoreZip(value) ?? true }} render={({ field }) => (
                 <FormItem className="flex-1">
                   <FormLabel className="sr-only">Five-digit ZIP code</FormLabel>
                   <FormControl>
