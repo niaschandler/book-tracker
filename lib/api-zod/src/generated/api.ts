@@ -664,3 +664,94 @@ export const SearchCatalogResponseItem = zod.object({
 export const SearchCatalogResponse = zod.array(SearchCatalogResponseItem)
 
 
+/**
+ * @summary Search for nearby bookstores by location or ZIP code
+ */
+export const searchBookstoresBodyOneLatitudeMin = -90;
+export const searchBookstoresBodyOneLatitudeMax = 90;
+
+export const searchBookstoresBodyOneLongitudeMin = -180;
+export const searchBookstoresBodyOneLongitudeMax = 180;
+
+export const searchBookstoresBodyOneRadiusMetersDefault = 5000;
+export const searchBookstoresBodyOneRadiusMetersMin = 100;
+export const searchBookstoresBodyOneRadiusMetersMax = 50000;
+
+export const searchBookstoresBodyTwoZipRegExp = new RegExp('^[0-9]{5}$');
+
+
+export const SearchBookstoresBody = zod.union([zod.object({
+  "latitude": zod.number().min(searchBookstoresBodyOneLatitudeMin).max(searchBookstoresBodyOneLatitudeMax),
+  "longitude": zod.number().min(searchBookstoresBodyOneLongitudeMin).max(searchBookstoresBodyOneLongitudeMax),
+  "radiusMeters": zod.number().int().min(searchBookstoresBodyOneRadiusMetersMin).max(searchBookstoresBodyOneRadiusMetersMax).default(searchBookstoresBodyOneRadiusMetersDefault)
+}),zod.object({
+  "zip": zod.string().regex(searchBookstoresBodyTwoZipRegExp)
+})])
+
+export const searchBookstoresResponsePlaceIdMin = 1;
+export const searchBookstoresResponsePlaceIdMax = 255;
+
+
+
+export const SearchBookstoresResponseItem = zod.object({
+  "placeId": zod.string().min(searchBookstoresResponsePlaceIdMin).max(searchBookstoresResponsePlaceIdMax),
+  "name": zod.string(),
+  "address": zod.string(),
+  "mapsUrl": zod.string().url()
+})
+export const SearchBookstoresResponse = zod.array(SearchBookstoresResponseItem)
+
+
+/**
+ * @summary List the signed-in reader’s saved bookstores
+ */
+export const listBookstoreFavoritesResponsePlaceIdMin = 1;
+export const listBookstoreFavoritesResponsePlaceIdMax = 255;
+
+
+
+export const ListBookstoreFavoritesResponseItem = zod.object({
+  "placeId": zod.string().min(listBookstoreFavoritesResponsePlaceIdMin).max(listBookstoreFavoritesResponsePlaceIdMax),
+  "name": zod.string(),
+  "address": zod.string(),
+  "mapsUrl": zod.string().url()
+})
+export const ListBookstoreFavoritesResponse = zod.array(ListBookstoreFavoritesResponseItem)
+
+
+/**
+ * @summary Save a bookstore for the signed-in reader
+ */
+export const saveBookstoreFavoriteBodyPlaceIdMin = 1;
+export const saveBookstoreFavoriteBodyPlaceIdMax = 255;
+
+
+
+export const SaveBookstoreFavoriteBody = zod.object({
+  "placeId": zod.string().min(saveBookstoreFavoriteBodyPlaceIdMin).max(saveBookstoreFavoriteBodyPlaceIdMax)
+})
+
+export const SaveBookstoreFavoriteResponse = zod.object({
+  "placeId": zod.string(),
+  "saved": zod.boolean()
+})
+
+
+/**
+ * @summary Remove a saved bookstore from the signed-in reader’s favorites
+ */
+export const removeBookstoreFavoriteBodyPlaceIdMin = 1;
+export const removeBookstoreFavoriteBodyPlaceIdMax = 255;
+
+
+
+export const RemoveBookstoreFavoriteBody = zod.object({
+  "placeId": zod.string().min(removeBookstoreFavoriteBodyPlaceIdMin).max(removeBookstoreFavoriteBodyPlaceIdMax)
+})
+
+export const RemoveBookstoreFavoriteResponse = zod.object({
+  "placeId": zod.string(),
+  "saved": zod.boolean()
+})
+
+

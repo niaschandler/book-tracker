@@ -30,6 +30,10 @@ import type {
   Book,
   BookInput,
   BookUpdate,
+  Bookstore,
+  BookstoreFavoriteInput,
+  BookstoreFavoriteStatus,
+  BookstoreSearchInput,
   BrowserLoginProof,
   BrowserLoginSession,
   CatalogBook,
@@ -1892,4 +1896,321 @@ export function useSearchCatalog<TData = Awaited<ReturnType<typeof searchCatalog
 
 
 
+
+export const getSearchBookstoresUrl = () => {
+
+
+
+
+  return `/api/bookstores/search`
+}
+
+/**
+ * @summary Search for nearby bookstores by location or ZIP code
+ */
+export const searchBookstores = async (bookstoreSearchInput: BookstoreSearchInput, options?: Parameters<typeof customFetch>[1]): Promise<Bookstore[]> => {
+
+  return customFetch<Bookstore[]>(getSearchBookstoresUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreSearchInput)
+  }
+);}
+
+
+
+
+
+export const getSearchBookstoresMutationKey = () => ['searchBookstores'] as const;
+
+export const getSearchBookstoresMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext> => {
+
+const mutationKey = getSearchBookstoresMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof searchBookstores>>, SearchBookstoresMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  searchBookstores(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SearchBookstoresMutationResult = NonNullable<Awaited<ReturnType<typeof searchBookstores>>>
+    export type SearchBookstoresMutationBody = BodyType<BookstoreSearchInput>
+    export type SearchBookstoresMutationError = ErrorType<void>
+    export type SearchBookstoresMutationVariables = {data: BodyType<BookstoreSearchInput>}
+
+    /** @summary Search for nearby bookstores by location or ZIP code */
+export const useSearchBookstores = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof searchBookstores>>, TError,SearchBookstoresMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof searchBookstores>>,
+        TError,
+        SearchBookstoresMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSearchBookstoresMutationOptions(options), queryClient);
+    }
+
+export const getListBookstoreFavoritesUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites`
+}
+
+/**
+ * @summary List the signed-in reader’s saved bookstores
+ */
+export const listBookstoreFavorites = async ( options?: Parameters<typeof customFetch>[1]): Promise<Bookstore[]> => {
+
+  return customFetch<Bookstore[]>(getListBookstoreFavoritesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBookstoreFavoritesQueryKey = () => {
+    return [
+    `/api/bookstores/favorites`
+    ] as const;
+    }
+
+
+export const getListBookstoreFavoritesQueryOptions = <TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBookstoreFavoritesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBookstoreFavorites>>> = ({ signal }) => listBookstoreFavorites({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBookstoreFavoritesQueryResult = NonNullable<Awaited<ReturnType<typeof listBookstoreFavorites>>>
+export type ListBookstoreFavoritesQueryError = ErrorType<unknown>
+
+
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBookstoreFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBookstoreFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBookstoreFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBookstoreFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List the signed-in reader’s saved bookstores */
+export function useListBookstoreFavorites<TData = Awaited<ReturnType<typeof listBookstoreFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBookstoreFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListBookstoreFavoritesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveBookstoreFavoriteUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites`
+}
+
+/**
+ * @summary Save a bookstore for the signed-in reader
+ */
+export const saveBookstoreFavorite = async (bookstoreFavoriteInput: BookstoreFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<BookstoreFavoriteStatus> => {
+
+  return customFetch<BookstoreFavoriteStatus>(getSaveBookstoreFavoriteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getSaveBookstoreFavoriteMutationKey = () => ['saveBookstoreFavorite'] as const;
+
+export const getSaveBookstoreFavoriteMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getSaveBookstoreFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveBookstoreFavorite>>, SaveBookstoreFavoriteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveBookstoreFavorite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveBookstoreFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof saveBookstoreFavorite>>>
+    export type SaveBookstoreFavoriteMutationBody = BodyType<BookstoreFavoriteInput>
+    export type SaveBookstoreFavoriteMutationError = ErrorType<void>
+    export type SaveBookstoreFavoriteMutationVariables = {data: BodyType<BookstoreFavoriteInput>}
+
+    /** @summary Save a bookstore for the signed-in reader */
+export const useSaveBookstoreFavorite = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBookstoreFavorite>>, TError,SaveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveBookstoreFavorite>>,
+        TError,
+        SaveBookstoreFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveBookstoreFavoriteMutationOptions(options), queryClient);
+    }
+
+export const getRemoveBookstoreFavoriteUrl = () => {
+
+
+
+
+  return `/api/bookstores/favorites/remove`
+}
+
+/**
+ * @summary Remove a saved bookstore from the signed-in reader’s favorites
+ */
+export const removeBookstoreFavorite = async (bookstoreFavoriteInput: BookstoreFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<BookstoreFavoriteStatus> => {
+
+  return customFetch<BookstoreFavoriteStatus>(getRemoveBookstoreFavoriteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bookstoreFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getRemoveBookstoreFavoriteMutationKey = () => ['removeBookstoreFavorite'] as const;
+
+export const getRemoveBookstoreFavoriteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getRemoveBookstoreFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeBookstoreFavorite>>, RemoveBookstoreFavoriteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  removeBookstoreFavorite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveBookstoreFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof removeBookstoreFavorite>>>
+    export type RemoveBookstoreFavoriteMutationBody = BodyType<BookstoreFavoriteInput>
+    export type RemoveBookstoreFavoriteMutationError = ErrorType<unknown>
+    export type RemoveBookstoreFavoriteMutationVariables = {data: BodyType<BookstoreFavoriteInput>}
+
+    /** @summary Remove a saved bookstore from the signed-in reader’s favorites */
+export const useRemoveBookstoreFavorite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookstoreFavorite>>, TError,RemoveBookstoreFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeBookstoreFavorite>>,
+        TError,
+        RemoveBookstoreFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveBookstoreFavoriteMutationOptions(options), queryClient);
+    }
 

@@ -11,7 +11,7 @@ import {
   type CatalogBook, type BookStatus,
 } from '@workspace/api-client-react';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Bookmark, Check,
+  ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, Store,
   CircleHelp, Compass, Library, LogOut,
   Menu, Plus, Search, SlidersHorizontal, Sparkles, Star, Trash2, X,
 } from 'lucide-react';
@@ -31,6 +31,7 @@ import { BookshelfWall } from '@/components/shelf/Bookshelf';
 import { ReadingRhythmChart } from '@/components/dashboard/ReadingRhythmChart';
 import { RecordBook, longestDetail, fastestDetail } from '@/components/dashboard/RecordBooks';
 import { NextBookPicker } from '@/components/next/NextBookPicker';
+import { BookstoresPage } from '@/components/BookstoresPage';
 import './index.css';
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ function AppShell({ children, section }: { children: ReactNode; section: string 
     { href: '/starred', label: 'Starred', icon: Star },
     { href: '/shelf', label: 'Bookshelf', icon: Bookmark },
     { href: '/next', label: 'Choose a book', icon: Compass },
+    { href: '/bookstores', label: 'Bookstores', icon: Store },
   ];
   return <div className="min-h-[100dvh] bg-[#efe4cf] text-[#2e1d14]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[250px] flex-col wood-panel px-5 pb-6 pt-7 text-[#f4efdf] transition-transform duration-300 md:translate-x-0 ${mobileNav ? 'translate-x-0' : '-translate-x-full'}`} style={{backgroundImage:`linear-gradient(180deg, rgba(20,9,4,.6), rgba(20,9,4,.92)), url(${assetBase}reading-room.png)`}}>
@@ -395,6 +397,7 @@ function HomeRedirect() {
 function ProtectedDashboard(){return <RouteGate><Dashboard/></RouteGate>;}
 function ProtectedBooks(){return <RouteGate><BooksPage/></RouteGate>;}
 function ProtectedStarred(){return <RouteGate><BooksPage starredView/></RouteGate>;}
+function ProtectedBookstores(){return <RouteGate><AppShell section="/bookstores"><BookstoresPage/></AppShell></RouteGate>;}
 function ProtectedShelf(){return <RouteGate><Shelf/></RouteGate>;}
 function ProtectedNext(){return <RouteGate><NextBook/></RouteGate>;}
 function ProtectedDetail(){const {id}=useParams<{id:string}>();return id?<RouteGate><BookDetail id={Number(id)}/></RouteGate>:<Redirect to="/books"/>;}
@@ -411,6 +414,7 @@ function AppRoutes(){
       <Route path="/books/:id" component={ProtectedDetail}/>
       <Route path="/shelf" component={ProtectedShelf}/>
       <Route path="/next" component={ProtectedNext}/>
+      <Route path="/bookstores" component={ProtectedBookstores}/>
       <Route component={NotFoundPage}/>
     </Switch><SessionNotices/><Toaster/></TooltipProvider></AuthProvider></QueryClientProvider>;
 }
