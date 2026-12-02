@@ -2,7 +2,7 @@
 
 ## 1. Pitch
 
-We're adding five live data sources (Google Books, Wikipedia, Google Places, Open-Meteo, and NYT Best Sellers) to Reading Room so that readers get richer book details and new ways to discover their next read.
+We're adding five live data sources (Google Books, Wikipedia, Google Places, Open-Meteo, and Apple Books audiobooks) to Reading Room so that readers get richer book details and new ways to discover their next read.
 
 ## 2. Who Builds What
 
@@ -12,7 +12,7 @@ We're adding five live data sources (Google Books, Wikipedia, Google Places, Ope
 | niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve their information when I add them to my library, so that every book has complete details and cover art, even when Open Library is missing them. | 2 |
 | Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
 | rogprado | Open-Meteo (Forecast + Geocoding) | As a reader, I want a book suggestion that fits today's weather where I am, so that a rainy afternoon gets a long, cozy read and a sunny one gets something short I can finish outside. | 3 |
-| dshimada98 (Daisuke) | NYT Books API | As a reader, I want to browse this week's NYT bestsellers and add one to my Want to Read list in one click, so that I always have a good next read lined up. | 5 |
+| dshimada98 (Daisuke) | Apple iTunes Search API (audiobooks) | As a reader, I want to see whether a book on my list has an audiobook, what it costs, and hear a short sample, so that I can decide whether to listen instead of read. | 4 |
 
 ## 3. APIs
 
@@ -93,13 +93,12 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 - **DB change:** New table `weather_picks` (see section 4).
 - **Test:** see section 5. **Done when:** see section 6.
 
-### API 5: NY Times Best Seller
-- **What it does:** Shows a "NYT Bestseller Picks" panel with this week's bestsellers. "Add to Want to Read" reuses the matching catalog book if one exists (or creates it) and adds it to the reader's list with a "NYT #3 · 12 weeks" badge.
-- **Docs:** https://developer.nytimes.com/docs/books-product/1/overview · **Key:** Free key (500 calls/day, 5/min), stored in Replit Secrets and only used on the server · **Cost at 1,000 users:** $0
-- **Store vs fetch:** The server fetches each list at most once per day into `nyt_bestsellers`, and every user is served from that table. Adding a book links its catalog row to that entry, and a new book also saves its ISBN, cover and author. Saved books are never re-fetched. **If it disappeared:** Books and badges still work; the panel shows "Bestsellers unavailable right now".
+### API 5: Apple iTunes Search API — Audiobook Check (dshimada98)
+- **What it does:** On each book's page, shows whether an audiobook exists on Apple Books, its price, a 30-second sample to play, and a link. Called from the Express backend; the browser never calls Apple.
+- **Docs:** https://performance-partners.apple.com/search-api · **Key:** None · **Cost at 1,000 users:** $0
+- **Store vs. fetch:** Each catalog book is checked once, the first time its page is opened. The matched audiobook (link, price, preview) or "not found" is saved in `book_audiobooks` and never re-fetched. **If it disappeared:** Books work normally; saved audiobook info still shows; unchecked books show no audiobook.
 - **DB change:** see section 4
-- **Test:** Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
-- **Done when:** Adding a book from the panel puts it in Want to Read with its NYT badge. Edge case: a book already in the catalog from an Open Library search (saved with a different ISBN format) is reused, not duplicated.
+- **Test:** see section 5 · **Done when:** see section 6
 
 ## 4. Database Changes
 
@@ -147,33 +146,24 @@ New table `author_bios` (from Ray's API card):
 | status | TEXT |
 | fetched_at | TIMESTAMP |
 
-### NY Times Best Seller
+### Audiobook Check (dshimada98)
 
-New table `nyt_bestsellers`:
-
-| Column | Type | Purpose |
-|---|---|---|
-| id | SERIAL primary key | Unique list entry |
-| list_name | TEXT | Which NYT list (e.g. hardcover-fiction) |
-| list_date | DATE | The week the list was published |
-| rank | INTEGER | Position on that week's list |
-| weeks_on_list | INTEGER | Weeks the book has been a bestseller |
-| title | TEXT | Title as NYT reports it |
-| author | TEXT | Author as NYT reports it |
-| isbn10 | TEXT, nullable | Used to match an existing catalog book |
-| isbn13 | TEXT, nullable | Used to match an existing catalog book |
-| cover_url | TEXT, nullable | NYT cover image, saved to a new catalog book |
-| fetched_at | TIMESTAMPTZ default now() | When the server pulled the list (fetches at most once per day) |
-
-Unique on `list_name` + `list_date` + `rank`, so fetching the same week's list twice can't create duplicate entries.
-
-New column on `books`:
+New table `book_audiobooks`:
 
 | Column | Type | Purpose |
 |---|---|---|
-| nyt_bestseller_id | INTEGER, FK → nyt_bestsellers (set null), nullable | Links a catalog book to its NYT entry so the "NYT #3 · 12 weeks" badge shows. Null for books not added from the panel |
+| id | SERIAL primary key | Unique check |
+| book_id | INTEGER, FK → books (cascade delete), unique | The catalog book checked (one row per book, so it's never checked twice) |
+| found | BOOLEAN | Whether an audiobook matched |
+| apple_collection_id | BIGINT, nullable | Apple's ID for the audiobook |
+| title | TEXT, nullable | Audiobook title as Apple lists it, e.g. "Project Hail Mary (Unabridged)" |
+| store_url | TEXT, nullable | Apple Books link |
+| price | NUMERIC(8,2), nullable | Price when checked |
+| currency | TEXT, nullable | e.g. USD |
+| preview_url | TEXT, nullable | 30-second audio sample |
+| checked_at | TIMESTAMPTZ default now() | When we checked |
 
-The new table has no `user_id` because the NYT list is the same for everyone. The column is on `books` rather than `reading_log` because rank is a fact about the book, so every reader who has that book sees the badge.
+A separate table rather than new columns on `books`, so it doesn't collide with teammates editing books.ts. No `user_id`, because whether an audiobook exists is the same for every reader.
 
 ### Google Books (niaschandler)
 
@@ -203,9 +193,9 @@ Given it is 8°C and raining in Berkeley, and my Want to Read shelf has *The Hob
 
 Given an author's bio is already saved, when I add another book by them, then Wikipedia is not called again and no duplicate row is saved.
 
-### NY Times Best Seller
+### Audiobook Check Test (dshimada98)
 
-Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
+Given Apple returns three audiobooks for "Project Hail Mary" (the English unabridged edition, an Italian edition with the same title, and a Spanish edition), when the book *Project Hail Mary* by Andy Weir is checked, then the English unabridged edition ($25.99) is the one saved. (The test hands our app a saved Apple response and checks which edition it picks.)
 
 ## 6. Done When
 
@@ -254,11 +244,11 @@ Given "Atomic Habits" is already in the catalog with the same ISBN and on my Wan
 
 **Edge case:** An author with no Wikipedia page shows "No author bio available" without crashing.
 
-### NY Times Best Seller
+### Audiobook Check (dshimada98)
 
-**Main path:** open the Bestseller Picks panel, add a book, and it appears in Want to Read with its NYT badge.
+**Main path:** Opening *Project Hail Mary* shows "Audiobook · $25.99 on Apple Books" with a play-sample button and a link.
 
-**Edge case:** if the NYT API is down or over its limit, the panel shows a friendly message and the rest of the app works normally.
+**Edge case:** A book with no audiobook shows "No audiobook found" and isn't re-checked on every visit.
 
 ---
 
@@ -282,17 +272,17 @@ Given "Atomic Habits" is already in the catalog with the same ISBN and on my Wan
 | If it disappeared tomorrow | The rest of Book Tracker continues working. Bookstore searches display an unavailable message. Saved Place IDs remain in the database, but live bookstore details cannot be refreshed. |
 
 
-## API Card — NY Times Best Seller API
+## API Card — Apple iTunes Search API
 
 | Field | Details |
 |---|---|
-| API and link to its docs | NYT Books API (Best Sellers lists), https://developer.nytimes.com/docs/books-product/1/overview |
-| What it gives us | This week's bestseller lists: title, author, rank, weeks on list, cover image, ISBN-10/13 |
-| Key needed? | Yes, free key from developer.nytimes.com; stored in Replit Secrets, server only |
-| Free limit | 500 requests/day, 5/minute; free for non-commercial use |
-| Cost at 1,000 users | $0. The server fetches each list at most once a day and serves the saved copy to every user |
-| What we store vs. fetch fresh | Store each day's list in `nyt_bestsellers`. When a book is added, link it to its entry and save ISBN, cover and author. Never re-fetch for saved books |
-| If it disappeared tomorrow | Books and existing NYT badges still work; the panel shows "Bestsellers unavailable right now" |
+| API and link to its docs | iTunes Search API (media=audiobook), https://performance-partners.apple.com/search-api |
+| What it gives us | Whether an audiobook exists on Apple Books: title, price, cover, store link, 30-second audio preview |
+| Key needed? | No |
+| Free limit | About 20 calls/minute (per Apple's docs, subject to change) |
+| Cost at 1,000 users | $0. Each catalog book is checked once, ever |
+| What we store vs. fetch fresh | Check each catalog book once; save the matched audiobook (link, price, preview) or "not found", with the check date. Never re-fetch |
+| If it disappeared tomorrow | Books work normally; saved audiobook info still shows; unchecked books just show no audiobook |
 
 ---
 
@@ -306,4 +296,4 @@ Given "Atomic Habits" is already in the catalog with the same ISBN and on my Wan
 | niaschandler | Google Books | TBD | 2 | TBD | TBD | TBD |
 | Summer-Momoko (Ray) | Wikipedia author bio | TBD | 2 | TBD | TBD | TBD |
 | rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
-| dshimada98 (Daisuke) | NY Times Best Seller | TBD | 5 | TBD | TBD | TBD |
+| dshimada98 (Daisuke) | Audiobook check (Apple iTunes Search) | TBD | 4 | TBD | TBD | TBD |
