@@ -28,3 +28,28 @@ Claude picked Open-Meteo because it needs no key: it works on the live server wi
 > Prove the test can fail: flip the longest/shortest comparison and run it again.
 
 Result: passes normally; with the comparison flipped it fails (`expected 'Middlemarch'`, `actual 'The Hobbit'`).
+
+## Finishing session (Dec 1–2): audit, TEAM-PLAN, PR
+
+> Read plan.md and TEAM-PLAN.md. Today I'm finishing my team API feature… STEP 1: AUDIT (report back as a simple ✅/⏳/❌ table)… check every requirement before you push anything.
+
+The audit caught things none of us had noticed: no review had been left on #50 or #51, CI had only ever run on Ray's branch, the root `"test"` script only runs one member's file per branch (so Jason's tests would never run in CI), and Nia had requested changes on TEAM-PLAN #45.
+
+> Can you review the team plan - and if everything is according to instructions, do my approval for me?
+
+Claude did **not** approve: the pitch wasn't in "We're adding ___ to ___ so that ___" form, Jason's card said "Cost at 1,000 users: To be calculated", Jason listed 5 tests (rubric: exactly 1), Nia's card had no docs link. It fixed formatting only, listed per-person gaps, and approved after the gaps were closed. When Daisuke later swapped NYT for the Apple iTunes Search API, it re-checked his section and re-approved, because the earlier approval covered an older version.
+
+> Nia asked me to review PR 62, can you do so?
+
+Claude ran Nia's tests (9 pass) and found the Google Books fallback requires `GOOGLE_BOOKS_API_KEY` while TEAM-PLAN says "Key needed? No", so the fallback would silently say "not configured" on the live site.
+
+> Please start working on my API - no need to ask me permission from anything - do the whole thing, test it and then get back to me
+
+Claude rebased `api/weather-pick` on the latest main and called the real Open-Meteo through the server code before opening the PR:
+
+```
+{"city":"São Paulo, São Paulo","temperatureC":26.2,"weatherCode":95} → storm cozy Middlemarch
+{"city":"Reykjavik, Capital Region","temperatureC":4.3,"weatherCode":3} → cloudy cozy Middlemarch
+{"city":"Berkeley, California","temperatureC":14,"weatherCode":0} → clear any Middlemarch
+Xyzzyville → PlaceNotFound
+```
