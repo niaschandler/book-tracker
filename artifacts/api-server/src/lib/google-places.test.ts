@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   createGooglePlacesGateway,
+  googleMapsDirectionsUrl,
   PlacesApiError,
   PlacesNotConfiguredError,
 } from "./google-places";
@@ -10,6 +11,19 @@ const apiKey = "test-google-api-key";
 const response = (payload: unknown, status = 200) => new Response(JSON.stringify(payload), {
   status,
   headers: { "Content-Type": "application/json" },
+});
+
+test("Directions URLs use the official Maps path, destination, and optional Place ID", () => {
+  const withPlaceId = new URL(googleMapsDirectionsUrl("A Good Bookstore, 123 Main Street", "ChIJnearby"));
+  assert.equal(withPlaceId.origin, "https://www.google.com");
+  assert.equal(withPlaceId.pathname, "/maps/dir/");
+  assert.equal(withPlaceId.searchParams.get("api"), "1");
+  assert.equal(withPlaceId.searchParams.get("destination"), "A Good Bookstore, 123 Main Street");
+  assert.equal(withPlaceId.searchParams.get("destination_place_id"), "ChIJnearby");
+
+  const withoutPlaceId = new URL(googleMapsDirectionsUrl("A Good Bookstore, 123 Main Street"));
+  assert.equal(withoutPlaceId.searchParams.get("destination"), "A Good Bookstore, 123 Main Street");
+  assert.equal(withoutPlaceId.searchParams.has("destination_place_id"), false);
 });
 
 test("Nearby Search uses the New Places endpoint and returns only bookstore details needed by the UI", async () => {
@@ -42,7 +56,7 @@ test("Nearby Search uses the New Places endpoint and returns only bookstore deta
     placeId: "ChIJnearby",
     name: "A Good Bookstore",
     address: "123 Main Street",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query_place_id=ChIJnearby",
+    mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=A+Good+Bookstore%2C+123+Main+Street&destination_place_id=ChIJnearby",
   }]);
 });
 
