@@ -9,7 +9,7 @@ We're adding five live data sources (Google Books, Wikipedia, Google Places, Ope
 | Member | API | User Story | Estimated Hours |
 |---|---|---|---|
 | Jasonjia97 | Google Maps Places API (New) | As a reader, I want to find physical bookstores near my current location or a ZIP code so I can discover places to purchase books. | 5–7 |
-| niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve information to add them to my library, but the Open Library API I started with doesn't have everything and I really want cover art for ALL my books. | 2 |
+| niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve their information when I add them to my library, so that every book has complete details and cover art, even when Open Library is missing them. | 2 |
 | Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
 | rogprado | Open-Meteo (Forecast + Geocoding) | As a reader, I want a book suggestion that fits today's weather where I am, so that a rainy afternoon gets a long, cozy read and a sunny one gets something short I can finish outside. | 3 |
 | dshimada98 (Daisuke) | NYT Books API | As a reader, I want to browse this week's NYT bestsellers and add one to my Want to Read list in one click, so that I always have a good next read lined up. | 5 |
@@ -53,6 +53,8 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 
 **Owner:** niaschandler
 
+**Docs:** https://developers.google.com/books/docs/v1/using
+
 **Purpose:** Search for books and retrieve bibliographic information.
 
 **Existing functionality:**
@@ -66,7 +68,7 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 
 - **What it gives us:** a secondary source for book data
 - **Key needed?** No
-- **Free limit:** No
+- **Free limit:** Free to use; Google sets a daily request quota per project (shown on the Google Cloud console Quotas page), far above what a class app needs
 - **Cost at 1,000 users:** $0
 - **What we store vs. fetch fresh:** Store cover URL and page count when the book is added; never re-fetch
 - **If it disappeared tomorrow:** Books still save; covers show a placeholder
@@ -75,6 +77,7 @@ The feature identifies nearby physical bookstores but does not confirm whether a
 
 - **What it does:** Shows a short author bio and Wikipedia link on each book page. Called from the backend.
 - **Docs:** https://en.wikipedia.org/api/rest_v1/ · **Key:** None · **Cost at 1,000 users:** $0
+- **Free limit:** No key and no daily cap; Wikimedia asks clients to stay under 200 requests/second
 - **Store vs. fetch:** Save once per author; never re-fetch. **If it disappeared:** Books still work; shows "No author bio available".
 - **DB change:** New table `author_bios` (id serial, author_key text unique, summary text, wiki_url text, status text, fetched_at timestamp)
 - **Test:** Given an author's bio is already saved, when I add another book by them, then Wikipedia is not called again and no duplicate row is saved.
@@ -172,9 +175,9 @@ New column on `books`:
 
 The new table has no `user_id` because the NYT list is the same for everyone. The column is on `books` rather than `reading_log` because rank is a fact about the book, so every reader who has that book sees the badge.
 
-### Other API Database Changes
+### Google Books (niaschandler)
 
-To be completed by the team.
+No new tables. The cover URL and page count from Google Books are saved in the existing `books.cover_url` (TEXT) and `books.pages` (INTEGER) columns when a book is added.
 
 ## 5. Tests
 
@@ -235,7 +238,9 @@ Given "Atomic Habits" is already in the catalog with the same ISBN and on my Wan
 
 ### Google Books
 
-Done when search function is operational and provides data and image that user desires.
+**Main path:** Done when search function is operational and provides data and image that user desires.
+
+**Edge case:** A book Google Books can't find still saves, with a placeholder cover.
 
 ### Weather-Matched Pick (rogprado)
 
