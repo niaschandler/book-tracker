@@ -14,7 +14,7 @@ Our goal is to make Book Tracker a convenient platform for readers to organize t
 | niaschandler | Google Books API | As a reader, I want to search for books and automatically retrieve information to add them to my library, but the Open Library API I started with doesn't have everything and I really want cover art for ALL my books. | 2 |
 | Summer-Momoko (Ray) | Wikipedia REST API | As a reader, I want to see a short bio of the author on a book's page, so that I know who wrote it. | 2 |
 | rogprado | Open-Meteo (Forecast + Geocoding) | As a reader, I want a book suggestion that fits today's weather where I am, so that a rainy afternoon gets a long, cozy read and a sunny one gets something short I can finish outside. | 3 |
-| daisuke | tbd | tbd | tbd |
+| dshimada98 (Daisuke) | NYT Books API | As a reader, I want to browse this week's NYT bestsellers and add one to my Want to Read list in one click, so that I always have a good next read lined up. | 5 |
 
 ## 3. APIs
 
@@ -92,6 +92,14 @@ If it disappeared tomorrow:	Books still save; covers show a placeholder
 - **DB change:** New table `weather_picks` (see section 4).
 - **Test:** see section 5. **Done when:** see section 6.
 
+### API 5: NY Times Best Seller
+- **What it does:** Shows a "NYT Bestseller Picks" panel with this week's bestsellers. "Add to Want to Read" reuses the matching catalog book if one exists (or creates it) and adds it to the reader's list with a "NYT #3 · 12 weeks" badge.
+- **Docs:** [https://developer.nytimes.com/docs/books-product/1/overview · Key: Free key (500 calls/day, 5/min), stored in server secrets · Cost at 1,000 users: $0](https://developer.nytimes.com/docs/books-product/1/overview · Key: Free key (500 calls/day, 5/min), stored in Replit Secrets and only used on the server · Cost at 1,000 users: $0)
+- **Store vs fetch:** The server fetches each list at most once per day into nyt_bestsellers, and every user is served from that table. Adding a book links its catalog row to that entry, and a new book also saves its ISBN, cover and author. Saved books are never re-fetched. If it disappeared: Books and badges still work; the panel shows "Bestsellers unavailable right now".
+- **DB change:** see section 4
+- **Test:** Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
+- **Done when:** Adding a book from the panel puts it in Want to Read with its NYT badge. Edge case: a book already in the catalog from an Open Library search (saved with a different ISBN format) is reused, not duplicated.
+
 To be completed by the respective team members.
 
 ## 4. Database Changes
@@ -126,6 +134,33 @@ New table `weather_picks`:
 | condition | TEXT | clear / cloudy / fog / rain / snow / storm |
 | mood | TEXT | cozy / light / any |
 | created_at | TIMESTAMPTZ default now() | When the pick was made |
+
+### NY Times Best Seller
+New table `nyt_bestsellers`:
+
+| Column | Type | Purpose |
+|---|---|---|
+| id | SERIAL primary key | Unique list entry |
+| list_name | TEXT | Which NYT list (e.g. hardcover-fiction) |
+| list_date | DATE | The week the list was published |
+| rank | INTEGER | Position on that week's list |
+| weeks_on_list | INTEGER | Weeks the book has been a bestseller |
+| title | TEXT | Title as NYT reports it |
+| author | TEXT | Author as NYT reports it |
+| isbn10 | TEXT, nullable | Used to match an existing catalog book |
+| isbn13 | TEXT, nullable | Used to match an existing catalog book |
+| cover_url | TEXT, nullable | NYT cover image, saved to a new catalog book |
+| fetched_at | TIMESTAMPTZ default now() | When the server pulled the list (fetches at most once per day) |
+
+Unique on `list_name` + `list_date` + `rank`, so fetching the same week's list twice can't create duplicate entries.
+
+New column on `books`:
+
+| Column | Type | Purpose |
+|---|---|---|
+| nyt_bestseller_id | INTEGER, FK → nyt_bestsellers (set null), nullable | Links a catalog book to its NYT entry so the "NYT #3 · 12 weeks" badge shows. Null for books not added from the panel |
+
+The new table has no `user_id` because the NYT list is the same for everyone. The column is on `books` rather than `reading_log` because rank is a fact about the book, so every reader who has that book sees the badge.
 
 ### Other API Database Changes
 
@@ -164,6 +199,9 @@ Given a book not found in Open Library, when user searches for that book, then G
 ### Weather-Matched Pick Test (rogprado)
 
 Given it is 8°C and raining in Berkeley, and my Want to Read shelf has *The Hobbit* (310 pages) and *Middlemarch* (880 pages), and I have already read a 1,200-page book, when I ask for a weather pick, then *Middlemarch* is recommended as a "cozy" long read and the book I've already read is never chosen. (The test hands our app Open-Meteo's answer directly and checks what the app decides.)
+
+### NY Times Best Seller
+Given "Atomic Habits" is already in the catalog with the same ISBN and on my Want to Read list, when I add it from the NYT panel, then I'm told it's already on my shelf, and no new books or reading_log row is created.
 
 ## 6. Done When
 
@@ -204,6 +242,11 @@ Done when search function is operational and provides data and image that user d
 
 **Edge case:** A city Open-Meteo can't find (e.g. "Xyzzyville") shows "We couldn't find that place" and nothing is saved. An empty Want to Read shelf shows the weather plus "Nothing is waiting on your Want to read shelf" without crashing.
 
+### NY Times Best Seller
+
+**Main path:** open the Bestseller Picks panel, add a book, and it appears in Want to Read with its NYT badge.
+**Edge case:** if the NYT API is down or over its limit, the panel shows a friendly message and the rest of the app works normally.
+
 ---
 
 ## API Card — Google Maps Places API
@@ -233,4 +276,4 @@ Done when search function is operational and provides data and image that user d
 | Jasonjia97 | Nearby Bookstore Finder | Pending | 5–7 | TBD | TBD | TBD |
 | App Owner | Open Library | TBD | TBD | TBD | TBD | TBD |
 | rogprado | Weather-matched pick (Open-Meteo) | TBD | 3 | TBD | TBD | TBD |
-| Teammate 4 | TBD | TBD | TBD | TBD | TBD | TBD |
+| dshimada | NY Times Best Seller | TBD | TBD | TBD | TBD | TBD |
