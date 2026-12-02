@@ -40,6 +40,7 @@ import { normalizeBookInput } from "../lib/book-validation";
 import { findLibraryBooks } from "../lib/book-search";
 import { computeDashboardSummary } from "../lib/dashboard-summary";
 import { pickNextLibraryBook } from "../lib/book-picker";
+import { checkAudiobook } from "../lib/audiobooks";
 
 const router: IRouter = Router();
 
@@ -179,7 +180,8 @@ router.get("/books/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
   const starredIds = await listStarredBookIds(userId);
-  res.json(GetBookResponse.parse(toApiBook(book, starredIds)));
+  const audiobook = await checkAudiobook(book);
+  res.json(GetBookResponse.parse({ ...toApiBook(book, starredIds), audiobook }));
 });
 
 router.patch("/books/:id", requireAuth, async (req, res): Promise<void> => {

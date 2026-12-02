@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './audiobook';
 export * from './authorBio';
 export * from './authorBioStatus';
 export * from './authReader';
 export * from './authUserEnvelope';
 export * from './book';
+export * from './bookDetail';
 export * from './bookExport';
 export * from './bookInput';
 export * from './bookStatus';

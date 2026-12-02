@@ -28,6 +28,7 @@ import type {
   AuthUserEnvelope,
   AuthorBio,
   Book,
+  BookDetail,
   BookInput,
   BookUpdate,
   Bookstore,
@@ -1279,9 +1280,9 @@ export const getGetBookUrl = (id: number,) => {
 /**
  * @summary Get one book from the signed-in user's library
  */
-export const getBook = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Book> => {
+export const getBook = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<BookDetail> => {
 
-  return customFetch<Book>(getGetBookUrl(id),
+  return customFetch<BookDetail>(getGetBookUrl(id),
   {
     ...options,
     method: 'GET'

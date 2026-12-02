@@ -231,7 +231,7 @@ paths:
           description: Book
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Book" }
+              schema: { $ref: "#/components/schemas/BookDetail" }
         "404": { description: Book not found }
     patch:
       operationId: updateBook
@@ -563,6 +563,29 @@ components:
         starred: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+    Audiobook:
+      type: object
+      required: [found, appleCollectionId, title, storeUrl, price, currency, previewUrl, checkedAt]
+      properties:
+        found: { type: boolean }
+        appleCollectionId: { type: ["integer", "null"], format: int64 }
+        title: { type: ["string", "null"] }
+        storeUrl: { type: ["string", "null"] }
+        price: { type: ["number", "null"] }
+        currency: { type: ["string", "null"] }
+        previewUrl: { type: ["string", "null"] }
+        checkedAt: { type: string, format: date-time }
+    BookDetail:
+      allOf:
+        - $ref: "#/components/schemas/Book"
+        - type: object
+          required: [audiobook]
+          properties:
+            audiobook:
+              description: Null if Apple is temporarily unavailable; successful checks are cached.
+              anyOf:
+                - $ref: "#/components/schemas/Audiobook"
+                - type: "null"
     BookInput:
       type: object
       required: [title, author, status]

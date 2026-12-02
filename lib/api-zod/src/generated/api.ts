@@ -362,8 +362,8 @@ export const GetBookParams = zod.object({
   "id": zod.coerce.number().int().min(getBookPathIdMin)
 })
 
-export const getBookResponseRatingMin = 1;
-export const getBookResponseRatingMax = 5;
+export const getBookResponseOneRatingMin = 1;
+export const getBookResponseOneRatingMax = 5;
 
 
 
@@ -374,7 +374,7 @@ export const GetBookResponse = zod.object({
   "authors": zod.array(zod.string()),
   "genre": zod.string().nullish(),
   "pages": zod.number().int().nullish(),
-  "rating": zod.number().int().min(getBookResponseRatingMin).max(getBookResponseRatingMax).nullish(),
+  "rating": zod.number().int().min(getBookResponseOneRatingMin).max(getBookResponseOneRatingMax).nullish(),
   "status": zod.enum(['want_to_read', 'reading', 'read']),
   "isOwned": zod.boolean(),
   "isbn": zod.string().nullish(),
@@ -389,7 +389,18 @@ export const GetBookResponse = zod.object({
   "starred": zod.boolean(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
-})
+}).and(zod.object({
+  "audiobook": zod.union([zod.object({
+  "found": zod.boolean(),
+  "appleCollectionId": zod.number().int().nullable(),
+  "title": zod.string().nullable(),
+  "storeUrl": zod.string().nullable(),
+  "price": zod.number().nullable(),
+  "currency": zod.string().nullable(),
+  "previewUrl": zod.string().nullable(),
+  "checkedAt": zod.coerce.date()
+}),zod.null()]).describe('Null if Apple is temporarily unavailable; successful checks are cached.')
+}))
 
 
 /**

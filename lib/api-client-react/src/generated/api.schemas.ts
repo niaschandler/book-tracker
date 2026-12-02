@@ -210,6 +210,28 @@ export interface Book {
   updatedAt: string;
 }
 
+export interface Audiobook {
+  found: boolean;
+  /** @nullable */
+  appleCollectionId: number | null;
+  /** @nullable */
+  title: string | null;
+  /** @nullable */
+  storeUrl: string | null;
+  /** @nullable */
+  price: number | null;
+  /** @nullable */
+  currency: string | null;
+  /** @nullable */
+  previewUrl: string | null;
+  checkedAt: string;
+}
+
+export type BookDetail = Book & ({
+  /** Null if Apple is temporarily unavailable; successful checks are cached. */
+  audiobook: Audiobook | null;
+});
+
 export interface BookInput {
   /**
      * @minLength 1
