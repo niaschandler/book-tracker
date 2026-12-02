@@ -18,6 +18,8 @@ tags:
     description: Reading statistics
   - name: catalog
     description: Open Library search
+  - name: bookstores
+    description: Nearby bookstore search and saved favorites
 paths:
   /auth/user:
     get:
@@ -327,8 +329,109 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/CatalogBook" }
+  /bookstores/search:
+    post:
+      operationId: searchBookstores
+      tags: [bookstores]
+      summary: Search for nearby bookstores by location or ZIP code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookstoreSearchInput" }
+      responses:
+        "200":
+          description: Nearby bookstore results
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Bookstore" }
+        "400": { description: Search input is invalid }
+        "502": { description: Google Places search failed }
+        "503": { description: Google Places is not configured }
+  /bookstores/favorites:
+    get:
+      operationId: listBookstoreFavorites
+      tags: [bookstores]
+      summary: List the signed-in reader’s saved bookstores
+      responses:
+        "200":
+          description: Saved bookstore places with current details
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Bookstore" }
+    post:
+      operationId: saveBookstoreFavorite
+      tags: [bookstores]
+      summary: Save a bookstore for the signed-in reader
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookstoreFavoriteInput" }
+      responses:
+        "201":
+          description: Bookstore saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookstoreFavoriteStatus" }
+        "400": { description: Place ID is invalid }
+        "404": { description: Google Place ID was not found }
+  /bookstores/favorites/remove:
+    post:
+      operationId: removeBookstoreFavorite
+      tags: [bookstores]
+      summary: Remove a saved bookstore from the signed-in reader’s favorites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookstoreFavoriteInput" }
+      responses:
+        "200":
+          description: Favorite removal status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookstoreFavoriteStatus" }
 components:
   schemas:
+    BookstoreSearchInput:
+      oneOf:
+        - type: object
+          required: [latitude, longitude]
+          additionalProperties: false
+          properties:
+            latitude: { type: number, minimum: -90, maximum: 90 }
+            longitude: { type: number, minimum: -180, maximum: 180 }
+            radiusMeters: { type: integer, minimum: 100, maximum: 50000, default: 5000 }
+        - type: object
+          required: [zip]
+          additionalProperties: false
+          properties:
+            zip: { type: string, pattern: '^[0-9]{5}$' }
+    Bookstore:
+      type: object
+      required: [placeId, name, address, mapsUrl]
+      properties:
+        placeId: { type: string, minLength: 1, maxLength: 255 }
+        name: { type: string }
+        address: { type: string }
+        mapsUrl: { type: string, format: uri }
+    BookstoreFavoriteInput:
+      type: object
+      required: [placeId]
+      additionalProperties: false
+      properties:
+        placeId: { type: string, minLength: 1, maxLength: 255 }
+    BookstoreFavoriteStatus:
+      type: object
+      required: [placeId, saved]
+      properties:
+        placeId: { type: string }
+        saved: { type: boolean }
     AuthorBio:
       type: object
       required: [author, authorKey, summary, wikiUrl, status, fetchedAt]

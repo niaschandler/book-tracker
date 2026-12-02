@@ -8,3 +8,4 @@ export * from "./reading-log";
 export * from "./stars";
 export * from "./app-auth";
 export * from "./book-audiobooks";
+export * from "./favorite-bookstores";

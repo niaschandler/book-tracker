@@ -5,6 +5,49 @@
  * Book Tracker API
  * OpenAPI spec version: 0.1.0
  */
+export type BookstoreSearchInput = {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  latitude: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  longitude: number;
+  /**
+     * @minimum 100
+     * @maximum 50000
+     */
+  radiusMeters?: number;
+} | {
+  /** @pattern ^[0-9]{5}$ */
+  zip: string;
+};
+
+export interface Bookstore {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  placeId: string;
+  name: string;
+  address: string;
+  mapsUrl: string;
+}
+
+export interface BookstoreFavoriteInput {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  placeId: string;
+}
+
+export interface BookstoreFavoriteStatus {
+  placeId: string;
+  saved: boolean;
 export type AuthorBioStatus = typeof AuthorBioStatus[keyof typeof AuthorBioStatus];
 
 
